@@ -990,16 +990,8 @@ document.addEventListener('DOMContentLoaded', function () {
     gridIcon.addEventListener('click', switchToGridView);
     listIcon.addEventListener('click', switchToListView);
     vidIcon.addEventListener('click', switchToVidView);
-
-
-    const scenecamsButton = document.querySelector('.scenecams-button');
-    if (scenecamsButton) {
-        scenecamsButton.addEventListener('click', sendScenecams);
-        console.log('Scenecams button listener attached successfully.');
-    } else {
-        console.warn('Scenecams button element not found in DOM.');
-    }
 });
+
 document.addEventListener('DOMContentLoaded', function () {
     var video = document.querySelector('video');
     if (video) {
@@ -1823,8 +1815,8 @@ function loadclickoverlay() {
 
         else if (e.button === 2) {
             // holdTimer = setTimeout(() => {
-                clickCamName = getClickCam(e);
-                console.log(`Cam to zoom: ${clickCamName}`);
+            clickCamName = getClickCam(e);
+            console.log(`Cam to zoom: ${clickCamName}`);
             const contentWidth = 1920;
             const contentHeight = 1080;
             const contentAspectRatio = contentWidth / contentHeight;
@@ -1973,7 +1965,7 @@ function loadclickoverlay() {
             command += "70"
         }
         command += checkNFC();
-        sendCommand(command);
+        throttledSendCommand(command);
     })
 
     clickOverlay.addEventListener('mouseleave', () => {
@@ -2945,6 +2937,21 @@ async function sendCommand(command) {
         console.error('Error sending command:', error);
     }
 }
+
+// Throttled sendCommand
+function throttle(fn, delay) {
+    let lastCall = 0;
+
+    return function (...args) {
+        const now = Date.now();
+        if (now - lastCall >= delay) {
+            lastCall = now;
+            fn.apply(this, args); // Preserves 'this' context and passes all parameters
+        }
+    };
+}
+
+const throttledSendCommand = throttle(sendCommand, 500);
 
 function setSwapNumber(number) {
     // Set swap1 to "1" and swap2 to the clicked number
@@ -4450,6 +4457,8 @@ async function sendScenecams() {
 
         // Pass the data to the processing function
         processScenecamsData(data?.rawMessage);
+
+        outlineActiveCam();
     } catch (error) {
         console.error('Error handling scene cams:', error);
     }
@@ -4966,6 +4975,7 @@ function playerZoom(slot) {
 }
 
 async function capsCamName(name) {
+    name = name.toString();
     if (name != name.toLowerCase()) {
         return name;
     } else {
@@ -4976,22 +4986,22 @@ async function capsCamName(name) {
 }
 
 async function outlineActiveCam() {
-    const boxContainer = document.getElementById("boxoverlay");
-    const slots = [];
-    for (let i = 1; i <= 6; i++) {
-        slots.push(await capsCamName(localStorage.getItem(`cam${i}`)));
-    }
+    const rawSlots = Array.from({ length: 6 }, (_, i) => localStorage.getItem(`cam${i + 1}`));
+    const slots = await Promise.all(rawSlots.map(capsCamName));
 
     const outlines = document.querySelectorAll(".box-outline");
-    outlines.forEach(element => {
-        element.classList.remove("selected");
-    })
+    outlines.forEach((element) => element.classList.remove("selected"));
 
-    const dex = slots.indexOf(selectedCamera);
-    if (dex == 0) {
-        outlines[5].classList.add("selected");
-    } else {
-        outlines[dex - 1].classList.add("selected");
+    const targetName = await capsCamName(selectedCamera);
+    const dex = slots.indexOf(targetName);
+
+    if (dex === -1) return; // Prevents crash when selectedCamera isn't in slots
+
+    // Circular shift: slot 1 (dex 0) -> outlines[5], slot 2 (dex 1) -> outlines[0], etc.
+    const outlineIndex = (dex + 5) % 6;
+
+    if (outlines[outlineIndex]) {
+        outlines[outlineIndex].classList.add("selected");
     }
 }
 
@@ -5016,6 +5026,53 @@ async function swapSelectedCam(cam1, cam2) {
     }
 
     cameraButtons[findCamera(selectedCamera)].focus();
+    await outlineActiveCam();
+}
+
+function addNewPreset(cameraName, newPresetName) {
+    fetch('/add-preset', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ cameraName, newPresetName }),
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to add preset');
+            }
+            console.log(`Preset added successfully: ${cameraName} ${newPresetName}`);
+        })
+        .catch(error => {
+            console.error('Error adding preset:', error);
+        });
+}
+
+function overwriteCamStorage(slot, name) {
+    localStorage.setItem(`cam${slot}`, name);
+}
+
+async function handleSwap(message) {
+    const regexSwap = /([a-z\d]+)\((\d+)\)\s+([a-z\d]+)\((\d+)\)$/;
+    const [, name1, num1, name2, num2] = message.match(regexSwap);
+
+    if (num1 === num2) {
+        const key = `cam${num1}`;
+        const oldValue = localStorage.getItem(key);
+        if (oldValue == name1) {
+            overwriteCamStorage(num1, name2);
+        } else {
+            overwriteCamStorage(num1, name1);
+        };
+
+        if (await capsCamName(name1) == selectedCamera || await capsCamName(name2) == selectedCamera) {
+            swapSelectedCam(name1, name2);
+        }
+
+    } else {
+        overwriteCamStorage(num1, name2);
+        overwriteCamStorage(num2, name1);
+    }
     outlineActiveCam();
 }
 
@@ -5026,7 +5083,7 @@ document.addEventListener('DOMContentLoaded', function () {
     eventSource.onmessage = async (event) => {
         try {
             const chatData = JSON.parse(event.data);
-            console.log(chatData.text);
+            console.log(`\x1b[36m${chatData.text}\x1b[0m`);
             const message = chatData.text.replace("Swapped ", "");
 
             const regexScenecams = /^Scene: customcamsbig Current Scene: custom Cams: .+ 6: \w+/
@@ -5034,33 +5091,22 @@ document.addEventListener('DOMContentLoaded', function () {
             const regexAddPreset = /^!ptzsave [a-z\d]+ [a-z\d]+$/;
 
             if (message.match(regexScenecams)) { // handle !scenecams
+                console.log("match: scenecams");
                 processScenecamsData(message);
             } else if (message.match(regexSwap)) { // handle !swap
-                const [, name1, num1, name2, num2] = message.match(regexSwap);
+                console.log("match: swap")
+                await handleSwap(message);
+            } else if (message.match(regexAddPreset)) { // handle !ptzsave
+                console.log("match: ptzsave")
+                const messageArr = message.split(" ");
+                const camName = await capsCamName(messageArr[1]);
+                const presetName = messageArr[2];
 
-                function overwriteCamStorage(slot, name) {
-                    localStorage.setItem(`cam${slot}`, name);
+                const presetList = camerasData.cameras.find(camera => camera.name === camName).presets;
+
+                if (!presetList.includes(presetName)) {
+                    addNewPreset(camName, presetName);
                 }
-
-                if (num1 === num2) {
-                    const key = `cam${num1}`;
-                    const oldValue = localStorage.getItem(key);
-                    if (oldValue == name1) {
-                        overwriteCamStorage(num1, name2);
-                    } else {
-                        overwriteCamStorage(num1, name1);
-                    };
-
-                    if (await capsCamName(name1) == selectedCamera || await capsCamName(name2) == selectedCamera) {
-                        swapSelectedCam(name1, name2);
-                    }
-
-                } else {
-                    overwriteCamStorage(num1, name2);
-                    overwriteCamStorage(num2, name1);
-                }
-                await outlineActiveCam();
-
             }
 
         } catch (err) {

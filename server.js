@@ -58,12 +58,11 @@ app.get('/chat-stream', (req, res) => {
   });
 });
 
+// Chat listener
 client.on('message', (channel, tags, message, self) => {
   if (self) return;
   
-  const regexes = [/Swapped [a-z]\w+\(\d\) [a-z]\w+\(\d\)/g, /Scene: customcamsbig Current Scene: custom Cams: .+ 6: \w+/g];
-
-  if (regexes.some((regex) => regex.test(message))) return; // Ignore non-swap messages
+  const regexes = [/Swapped [a-z]\w+\(\d\) [a-z]\w+\(\d\)/g, /^Scene: customcamsbig Current Scene: custom Cams: .+ 6: \w+/, /^!ptzsave [a-z\d]+ [a-z\d]+$/];
 
   // Package the chat data for your frontend
   const chatData = {
