@@ -208,6 +208,12 @@ function showInterfaceSettings() {
                 </td>
             </tr> 
             <tr>
+                <td><label class="field-label">Enable Advanced Sub Controls</label></td>
+                <td>
+                <input type="checkbox" class="edit-checkbox" id="advSubCheckbox" checked>
+                </td>
+            </tr> 
+            <tr>
                 <td><label class="field-label">Enable Full PTZ Perms</label></td>
                 <td>
                 <input type="checkbox" class="edit-checkbox" id="FullPTZCheckbox" checked>
@@ -256,6 +262,7 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
     setupCheckbox('CamerathumbnailCheckbox', 'CamerathumbnailVisibility');
     setupCheckbox('arrowKeyCheckbox', 'arrowKeyCheckboxState');
     setupCheckbox('swapHotkeyCheckbox', 'swapHotkeyCheckboxState');
+    setupCheckbox('advSubCheckbox', 'advSubCheckboxState');
     setupCheckbox('FullPTZCheckbox', 'fullPTZCheckboxState', (isChecked) => {
         // Call the function to toggle direction container defined in script.js
         if (typeof toggleDirectionContainer === 'function') {
@@ -700,7 +707,7 @@ function showCamera() {
 
 // Manage Camera presets table
 function showCameraDetails(cameraName) {
-    const isFullPTZEnabled = localStorage.getItem('fullPTZCheckboxState') === 'false';
+    const isAdvSubEnabled = localStorage.getItem('advSubCheckboxState') === 'false';
     const mainContent = document.getElementById('mainContent');
     mainContent.innerHTML = `
         <div id="cameraDetails">
@@ -740,9 +747,9 @@ function showCameraDetails(cameraName) {
         </div>
     `;
     fetchAndPopulatePresets(cameraName); // Call to fetch and populate regular presets
-    // if (!isFullPTZEnabled) {
+    if (isAdvSubEnabled) {
         fetchAndPopulateCustomPresets(cameraName); // Call to fetch and populate custom presets (only if checkbox is checked)
-    // }
+    }
 }
 
 

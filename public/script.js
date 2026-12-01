@@ -23,7 +23,10 @@ function loadcheck() {
     }
     const savedCheckboxState = localStorage.getItem('fullPTZCheckboxState');
     const isFullPTZEnabled = savedCheckboxState === 'true';
-    toggleDirectionContainer(isFullPTZEnabled);
+    // toggleDirectionContainer(isFullPTZEnabled);
+    const savedSubCheckboxState = localStorage.getItem('advSubCheckboxState');
+    const isAdvSubEnabled = savedSubCheckboxState === 'true';
+    toggleDirectionContainer(isAdvSubEnabled);
     // Check if MPV Button is enabled and hide / show
     const savedMPVCheckboxState = localStorage.getItem('MPVCheckboxState');
     const isMPVEnabled = savedMPVCheckboxState === 'true';
@@ -702,7 +705,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const savedCheckboxState = localStorage.getItem('fullPTZCheckboxState');
         const isFullPTZEnabled = savedCheckboxState === 'true';
-        toggleDirectionContainer(isFullPTZEnabled);
+        toggleDirectionContainer(isAdvSubEnabled);
     };
 
     // Function to switch to list view
@@ -755,7 +758,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const savedCheckboxState = localStorage.getItem('fullPTZCheckboxState');
         const isFullPTZEnabled = savedCheckboxState === 'true';
-        toggleDirectionContainer(isFullPTZEnabled);
+        toggleDirectionContainer(isAdvSubEnabled);
     };
 
     const switchToVidView = () => {
