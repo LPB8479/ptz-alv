@@ -274,6 +274,7 @@
         "down",
         "downleft",
         "downright",
+        "feeddoor",
         "foodtmp",
         "grass",
         "grassl",
@@ -431,6 +432,7 @@
         "rightcorner",
         "scratchpost",
         "shortplatform",
+        "tinytree",
         "tmp",
         "trainingplatform",
         "trainingplatformb",
@@ -805,6 +807,7 @@
       "name": "FoxCovered",
       "presets": [
         "belowplatforml",
+        "boxtmp",
         "downleft",
         "downright",
         "farcorner",

@@ -115,7 +115,8 @@
     "foodtmp": "ftmp",
     "log": "log",
     "tmp": "tmp",
-    "den2insidet": "d2it"
+    "den2insidet": "d2it",
+    "feeddoor": "fd"
   },
   "WolfIndoor": {
     "center": "c",
@@ -760,7 +761,8 @@
     "nearplatformt": "npt",
     "shortplatform": "sp",
     "tmp": "tmp",
-    "trainingplatformb": "tpb"
+    "trainingplatformb": "tpb",
+    "tinytree": "tt"
   },
   "PastureLower": {
     "backrightcorner": "brc",
@@ -780,7 +782,7 @@
     "home": "h",
     "left": "l",
     "owlbox": "ob",
-    "purplebasel": "publ",
+    "purplebasel": "pbl",
     "purplenest": "pn",
     "right": "r",
     "rightcorner": "rc",
@@ -877,7 +879,8 @@
     "table": "t",
     "rampbz": "rbz",
     "leftpipe": "lp",
-    "temp": "temp"
+    "temp": "temp",
+    "boxtmp": "btmp"
   },
   "FoxIndoor": {
     "bedl": "bl",
