@@ -664,8 +664,8 @@ document.addEventListener('DOMContentLoaded', function () {
         customPresetContainer.classList.remove('list-layout');
         localStorage.setItem('viewMode', 'grid'); // Save the selection to localStorage
 
-        const vidButtons = document.querySelector('.vidbuttondiv');
-        vidButtons.style.display = 'none';
+        // const vidButtons = document.querySelector('.vidbuttondiv');
+        // vidButtons.style.display = 'none';
         // Remove or clear video-container to stop the iframe
         const videoPlaceholder = document.getElementById("video-placeholder");
         const videoContainer = document.getElementById("video-container");
@@ -4955,6 +4955,83 @@ presetSearchInput.addEventListener('blur', function (event) {
         presetPad.style.display = 'flex';
     }
 });
+
+function saveCustomPreset(cameraName, newPresetName, basePreset, zoom, autoFocus, focus) {
+    console.log('Saving Preset Data:', { cameraName, newPresetName, basePreset, zoom, autoFocus, focus }); // Log data to be saved
+    async function checkIfNewPreset() {
+        const customPresets = await fetchCustomPresets(cameraName);
+        let names = [];
+        for (let i = 0; isNewPreset < customPresets.length; i++) {
+            names.push(customPresets[i].presetName);
+        }
+        return names.includes(newPresetName)
+    }
+
+    const isNewPreset = checkIfNewPreset();
+    const originalPresetName = newPresetName;
+
+    const payload = {
+        cameraName: cameraName,
+        presetName: newPresetName,
+        basePreset: basePreset,
+        zoom: zoom,
+        autoFocus: autoFocus,
+        focus: focus,
+        isNewPreset: isNewPreset,
+        originalPresetName: originalPresetName // Include the original preset name
+    };
+
+    fetch('/save-custom-preset', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to save custom preset');
+            }
+            console.log('Custom preset saved successfully');
+            // Optionally, perform additional actions after successful save
+            selectCamera(selectedCamera);
+        })
+        .catch(error => {
+            console.error('Error saving custom preset:', error);
+        });
+}
+
+async function addCustomPreset() {
+    const newPreset = prompt('Enter New Preset Name:');
+    const basePreset = prompt('Enter Base Preset Name:');
+    if (newPreset !== null && basePreset !== null) {
+        // Get cam info
+        sendInfo();
+        fetch('/fetch-getinfo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed');
+                }
+                console.log('Success');
+                return response.json();
+            })
+            .then(data => {
+                console.log(data.presets);
+                const [, , zoom, af, focus] = data.presets
+
+                // Create preset
+                saveCustomPreset(selectedCamera, newPreset, basePreset, zoom, af, focus);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    }
+}
 
 function playerZoom(slot) {
     const vid = document.getElementById("video-container");

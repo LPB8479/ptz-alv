@@ -307,9 +307,10 @@
                 <div class="preset-container-card">
 
                     <div class="preset-header">
-                        <div class="vidbuttondiv" style="display: none;">
-                            <button class="vidbuttons" onclick="toggleVideo('video')">Video</button>
-                            <button class="vidbuttons" id="openDialogButton">Presets</button>
+                        <div class="vidbuttondiv">
+                            <button class="vidbuttons" id="vidButtonVideo" onclick="toggleVideo('video')" style="display: none;">Video</button>
+                            <button class="vidbuttons" id="openDialogButton" style="display: none;">Presets</button>
+                            <button class="vidbuttons" id="addCustomButton" onclick="addCustomPreset()">Add Custom Preset</button>
                         </div>
                         <h2 class="label-preset-heading" style="cursor: pointer;"
                             onclick="toggleDirectionPad('.preset-pad')">- Presets -</h2>
