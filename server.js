@@ -820,18 +820,14 @@ function listenForMessages(cameraName) {
         client.on('message', (channel, tags, message, self) => {
             if (self) return; // Ignore messages from the bot itself
 
-            console.log(`Message from ${tags.username}: ${message}`);
-
             if (tags.username.toLowerCase() === presetUser.toLowerCase()) {
                 if (message.startsWith('PTZ Presets:')) {
                     accumulatedMessage = message.substring(12).trim();
                     messageReceived = true;
                     lastMessageTime = Date.now();
-                    console.log('Initial preset message received:', accumulatedMessage);
                 } else if (messageReceived) {
                     accumulatedMessage += message.trim();
                     lastMessageTime = Date.now();
-                    console.log('Accumulating message:', message.trim());
                 }
             }
         });

@@ -3021,7 +3021,11 @@ function setPresetSwap(selected) {
     } else if (selected == 'toast') {
         sendCommand('!swap toast toastcrunch');
     } else if (selected == 'par') {
-        sendCommand('!swap littles macaws');
+        sendCommand('!swap parrots macaws');
+    } else if (selected == 'litl') {
+        sendCommand('!swap parrots parrotin');
+    } else if (selected == 'mac') {
+        sendCommand('!swap macaws macawin');
     } else if (selected == 'emu') {
         sendCommand('!swap emu emucover');
     } else if (selected == 'splsh') {
@@ -5156,6 +5160,18 @@ async function handleSwap(message) {
     outlineActiveCam();
 }
 
+async function handlePtzsave(message) {
+    const messageArr = message.split(" ");
+    const camName = await capsCamName(messageArr[1]);
+    const presetName = messageArr[2];
+
+    // const presetList = camerasData.cameras.find(camera => camera.name === camName).presets;
+
+    // if (!presetList.includes(presetName)) {
+    addNewPreset(camName, presetName);
+    // }
+}
+
 // Chat listener
 document.addEventListener('DOMContentLoaded', function () {
     const eventSource = new EventSource('http://localhost:3000/chat-stream');
@@ -5163,8 +5179,11 @@ document.addEventListener('DOMContentLoaded', function () {
     eventSource.onmessage = async (event) => {
         try {
             const chatData = JSON.parse(event.data);
-            console.log(`\x1b[36m${chatData.text}\x1b[0m`);
-            const message = chatData.text.replace("Swapped ", "");
+            const text = chatData.text;
+            if (!text.includes('Use this channel to control the !ptz cameras')) {
+                console.log(`\x1b[36m${text}\x1b[0m`);
+            }
+            const message = text.replace("Swapped ", "");
 
             const regexScenecams = /^Scene: customcamsbig Current Scene: custom Cams: .+ 6: \w+/
             const regexSwap = /([a-z\d]+)\((\d+)\)\s+([a-z\d]+)\((\d+)\)$/;
@@ -5178,15 +5197,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 await handleSwap(message);
             } else if (message.match(regexAddPreset)) { // handle !ptzsave
                 console.log("match: ptzsave")
-                const messageArr = message.split(" ");
-                const camName = await capsCamName(messageArr[1]);
-                const presetName = messageArr[2];
-
-                const presetList = camerasData.cameras.find(camera => camera.name === camName).presets;
-
-                if (!presetList.includes(presetName)) {
-                    addNewPreset(camName, presetName);
-                }
+                await handlePtzsave
             }
 
         } catch (err) {
