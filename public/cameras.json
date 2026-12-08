@@ -240,7 +240,8 @@
         "tipt",
         "trees",
         "waterfall",
-        "wolfcornercam"
+        "wolfcornercam",
+        "temp"
       ]
     },
     {
@@ -332,7 +333,9 @@
         "nearleft",
         "nearright",
         "pond",
+        "rampb",
         "switchgate",
+        "temp",
         "training",
         "tub"
       ]
@@ -415,19 +418,28 @@
         "closegrass",
         "down",
         "downleft",
+        "doorplatform",
         "downright",
+        "farleft",
         "home",
         "insidedoor",
         "left",
         "leftfar",
         "leftplatformz",
+        "log",
         "middleplatforms",
         "middletemp",
         "midlefttop",
+        "midrighttopl",
+        "midrighttopr",
         "nearplatform",
+        "nearplatforml",
         "nearplatformr",
         "nearplatformt",
+        "nearshortplatform",
+        "nearshortplatformb",
         "pond",
+        "pondw",
         "right",
         "rightcorner",
         "scratchpost",
@@ -436,6 +448,7 @@
         "tmp",
         "trainingplatform",
         "trainingplatformb",
+        "trainingplatformr",
         "vestibule"
       ]
     },
@@ -576,6 +589,34 @@
       ]
     },
     {
+      "name": "ParrotIn",
+      "presets": [
+        "bowlr",
+        "farcorner",
+        "farcornerf",
+        "ground",
+        "home",
+        "leftcorner",
+        "miasleep",
+        "rightcorner",
+        "window"
+      ]
+    },
+    {
+      "name": "MacawIn",
+      "presets": [
+        "farcorner",
+        "farcornerb",
+        "home",
+        "leftcorner",
+        "rightcorner",
+        "window",
+        "bowll",
+        "farcornerf",
+        "rightcornerb"
+      ]
+    },
+    {
       "name": "MarmIn",
       "presets": [
         "abovedoor",
@@ -692,6 +733,8 @@
         "home",
         "left",
         "leftmiddle",
+        "leftmiddlel",
+        "leftmiddler",
         "leftnear",
         "pond",
         "right",
@@ -1072,6 +1115,12 @@
     },
     {
       "name": "Chin3",
+      "presets": [
+        "home"
+      ]
+    },
+    {
+      "name": "Chin4",
       "presets": [
         "home"
       ]

@@ -612,7 +612,9 @@
     "dentopl": "d1tl",
     "homew": "hw",
     "training": "t",
-    "tub": "tu"
+    "tub": "tu",
+    "rampb": "rb",
+    "temp": "temp"
   },
   "PastureFeeder": {
     "home": "h",
@@ -762,7 +764,17 @@
     "shortplatform": "sp",
     "tmp": "tmp",
     "trainingplatformb": "tpb",
-    "tinytree": "tt"
+    "tinytree": "tt",
+    "nearshortplatform": "nsp",
+    "nearshortplatformb": "nspb",
+    "farleft": "fl",
+    "log": "log",
+    "midrighttopl": "mrtl",
+    "midrighttopr": "mrtr",
+    "nearplatforml": "npl",
+    "pondw": "pw",
+    "trainingplatformr": "tpr",
+    "doorplatform": "dp"
   },
   "PastureLower": {
     "backrightcorner": "brc",
@@ -811,7 +823,9 @@
     "fencefarright": "ffr",
     "leftnear": "ln",
     "shortplatform": "sp",
-    "trainingplatformr": "tpr"
+    "trainingplatformr": "tpr",
+    "leftmiddlel": "lml",
+    "leftmiddler": "lmr"
   },
   "ServalIndoor": {
     "crate": "cr",
@@ -945,5 +959,25 @@
     "home": "h",
     "log": "l",
     "lurkk": "lk"
+  },
+  "ParrotIn": {
+    "home": "h",
+    "bowlr": "br",
+    "farcorner": "fc",
+    "ground": "g",
+    "leftcorner": "lc",
+    "rightcorner": "rc",
+    "window": "w",
+    "farcornerf": "fcf",
+    "miasleep": "ms"
+  },
+  "MacawIn": {
+    "farcorner": "fc",
+    "farcornerb": "fcb",
+    "home": "h",
+    "leftcorner": "lc",
+    "leftcornerb": "lcb",
+    "rightcorner": "rc",
+    "window": "w"
   }
 }

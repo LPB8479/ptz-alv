@@ -3016,6 +3016,31 @@ function setPresetSwap(selected) {
         sendCommand('!swap chin2 chin3');
     } else if (selected == 'c1-3') {
         sendCommand('!swap chin chin3');
+    } else if (selected == 'chinCycle') {
+        let currentCam;
+        if (selectedCamera.includes("Chin")) {
+            currentCam = selectedCamera;
+        } else {
+            const activeCams = Array.from({ length: 6 }, (_, i) => localStorage.getItem(`cam${i + 1}`));
+            currentCam = activeCams.find(cam => cam.includes('chin'));
+        }
+
+        switch (currentCam) {
+            case 'chin':
+                sendCommand('!swap chin chin2');
+                break;
+            case 'chin2':
+                sendCommand('!swap chin2 chin3');
+                break;
+            case 'chin3':
+                sendCommand('!swap chin3 chin4');
+                break;
+            case 'chin4':
+                sendCommand('!swap chin4 chin');
+                break;
+            default:
+                console.log('No chin cam on stream')
+        }
     } else if (selected == 'tar') {
         sendCommand('!swap tarantula tarantulaptz');
     } else if (selected == 'toast') {
