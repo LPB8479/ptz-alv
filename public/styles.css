@@ -1780,52 +1780,42 @@ body {
     /* No extra styles needed; use general button styles */
 }
 
-.vidbutton2 {
+.presetsVidButton {
     margin-left: -7px;
 }
 
 #commandDisplay {
-    margin-right: 100px; /* Push this button to the far right */
+    margin: 0;
+    margin-top: 3px;
 }
 
-.vidbutton2,
-/* .vidbutton3, */
-/* .vidbutton4, */
-.vidbutton6,
-.vidbutton8,
-.vidbutton9 {
+.presetsVidButton,
+.feedToggleVidButton,
+.playerZoomButton {
     margin-right: 10px; /* Adjust this value to move button3 closer to the center */
 }
 
-.vidbutton5 {
+.gridVidButton {
     margin-right: 20px; /* Adjust this value to move button3 closer to the center */
 }
 
-/* .vidbutton7 { */
-.vidbutton4 {
+.clickVidButton {
     margin-left: auto; /* Push this button to the far right */
     margin-right: 10px; /* Adjust this value to move button3 closer to the center */
 }
 
-.vidbutton3.highlighted,
-.vidbutton4.highlighted,
-.vidbutton5.highlighted,
-.vidbutton7.highlighted {
+.gridVidButton.highlighted {
     background-color: var(--button-hover-color); /* Highlight color for buttons */
 }
 
 .vidbutton:hover,
-.vidbutton2:hover,
-.vidbutton3:hover,
-.vidbutton4:hover,
-.vidbutton5:hover,
-.vidbutton6:hover,
-.vidbutton7:hover,
-.vidbutton8:hover {
+.presetsVidButton:hover,
+.gridVidButton:hover,
+.feedToggleVidButton:hover {
     background-color: #1e88e5;
 }
 
-.vidbutton9 {
+.playerZoomButton {
     min-width: 150px;
 }
 
@@ -1836,11 +1826,11 @@ body {
     min-width: 10px;
 }
 
-.vidbutton9.active {
+.playerZoomButton.active {
     z-index: 99;
 }
 
-.vidbutton9.active .player-zoom-container {
+.playerZoomButton.active .player-zoom-container {
     display: grid;
     grid-template-columns: repeat(3, auto);
 }

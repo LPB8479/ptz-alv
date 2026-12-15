@@ -368,124 +368,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const presetContainer = document.querySelector('.preset-container');
     const customPresetContainer = document.querySelector('.custom-preset-container');
 
-    function openSwapDialog() {
-        // Create the dialog element if it doesn't exist
-        let dialog = document.getElementById('dialog');
-        let closeButton;
-        adjustLayout();
-
-        document.body.classList.add('no-scroll'); // Disable scrolling
-        if (!dialog) {
-            dialog = document.createElement('div');
-            dialog.id = 'dialog';
-            dialog.className = 'dialog'; // Default class
-
-            const dialogContent = document.createElement('div');
-            dialogContent.className = 'dialog-content';
-
-            closeButton = document.createElement('span');
-            closeButton.id = 'closeDialogButton';
-            closeButton.className = 'close-button';
-            closeButton.innerHTML = '&times;'; // Close button (×)
-
-            // Append elements to the dialog content
-            dialogContent.appendChild(closeButton);
-
-            // Append dialog content to the dialog
-            dialog.appendChild(dialogContent);
-
-            // Append dialog to the body
-            document.body.appendChild(dialog);
-        } else {
-            closeButton = document.getElementById('closeDialogButton');
-        }
-
-
-        const cameraSwapContainer = document.createElement('div');
-        cameraSwapContainer.className = 'camera-swap-container';
-        dialog.classList.remove('grid-layout', 'list-layout');
-        dialog.classList.add('grid-layout');
-
-        if (camerasData && camerasData.cameras) {
-            camerasData.cameras.forEach(camera => {
-                const buttonContainer = document.createElement('div');
-                buttonContainer.classList.add('camera-swap-button-container');
-
-                const image = document.createElement('img');
-                image.classList.add('camera-swap-image');
-                image.src = `camera-img/${camera.name}.webp`;
-                image.alt = '';
-                image.onerror = function () {
-                    image.src = 'img/logo.webp';
-                };
-                image.addEventListener('click', () => {
-                    button.click();
-                });
-
-                const button = document.createElement('button');
-                button.classList.add('camera-swap-button');
-                button.textContent = camera.name;
-                button.addEventListener('click', () => {
-                    selectCamera(camera.name);
-                    dialog.style.display = 'none';
-                    document.body.classList.remove('no-scroll');
-                });
-
-                buttonContainer.appendChild(image);
-                buttonContainer.appendChild(button);
-                cameraSwapContainer.appendChild(buttonContainer);
-            });
-        }
-
-        // Remove any existing layout classes
-        dialog.classList.remove('grid-layout', 'list-layout');
-
-        // Add a layout class if needed (optional, e.g., 'list-layout')
-        dialog.classList.add('grid-layout');
-
-        // Apply styles for the dialog
-        adjustLayout();
-
-        // Reattach event listeners to camera thumbnails (already attached above, but for completeness)
-        const cameraThumbnails = cameraSwapContainer.querySelectorAll('.camera-swap-image');
-        cameraThumbnails.forEach(thumbnail => {
-            thumbnail.addEventListener('click', (event) => {
-                const button = event.target.closest('.camera-swap-button-container')?.querySelector('.camera-swap-button');
-                if (button) {
-                    button.click();
-                }
-            });
-        });
-
-        // Clear previous content in the dialog and append the new camera container
-        const dialogContent = document.querySelector('.dialog-content');
-        if (dialogContent) {
-            dialogContent.innerHTML = '';
-            dialogContent.appendChild(closeButton);
-            dialogContent.appendChild(cameraSwapContainer);
-            dialog.style.display = 'block';
-        }
-
-        // Event listeners for closing the dialog
-        closeButton.addEventListener('click', closeSwapDialog);
-        window.addEventListener('click', (event) => {
-            if (event.target === dialog) {
-                closeSwapDialog();
-            }
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && document.getElementById('dialog').style.display != 'none') {
-                closeSwapDialog()
-            }
-        });
-
-        // Function to close the dialog
-        function closeSwapDialog() {
-            dialog.style.display = 'none';
-            document.body.classList.remove('no-scroll'); // Enable scrolling
-        }
-    }
-
     function openPresetDialog() {
         // Create the dialog element if it doesn't exist
         let dialog = document.getElementById('dialog');
@@ -610,12 +492,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 closePresetDialog()
             }
         });
+    }
 
-        // Function to close the dialog
-        function closePresetDialog() {
-            dialog.style.display = 'none';
-            document.body.classList.remove('no-scroll'); // Enable scrolling
-        }
+    // Function to close the dialog
+    function closePresetDialog() {
+        dialog.style.display = 'none';
+        document.body.classList.remove('no-scroll'); // Enable scrolling
     }
 
     // Function to reattach event listeners to cloned buttons and images
@@ -626,11 +508,13 @@ document.addEventListener('DOMContentLoaded', function () {
         // Reattach event listeners to preset buttons
         presetButtons.forEach(button => {
             button.addEventListener('click', () => sendLoadCommand(selectedCamera, button.textContent.split(' ')[0]));
+            button.addEventListener('click', () => closePresetDialog());
         });
 
         // Reattach event listeners to custom preset buttons
         customPresetButtons.forEach(button => {
             button.addEventListener('click', () => sendCustomDialogCommand(selectedCamera, button.textContent.split(' ')[0]));
+            button.addEventListener('click', () => closePresetDialog());
         });
 
         // Reattach event listeners to images
@@ -812,74 +696,46 @@ document.addEventListener('DOMContentLoaded', function () {
         buttonDiv.classList.add("button-container");
 
         // Create buttons
-        const button1 = document.createElement("button");
-        button1.classList.add("vidbutton");
-        button1.textContent = "Full Cam";
-        button1.addEventListener('click', function () {
-            showCamera(1);
-        });
-
-        const button2 = document.createElement("button");
-        button2.classList.add("vidbutton2");
-        button2.textContent = "Presets";
-        button2.addEventListener('click', function () {
+        const presetsButton = document.createElement("button");
+        presetsButton.classList.add("presetsVidButton");
+        presetsButton.textContent = "Presets";
+        presetsButton.addEventListener('click', function () {
             openPresetDialog();
         });
 
-        const button3 = document.createElement("button");
-        button3.classList.add("vidbutton3");
-        button3.textContent = "Area Select";
-        button3.addEventListener('click', function () {
-            toggleOverlayZIndex();
-        });
-
-        const button4 = document.createElement("button");
-        button4.classList.add("vidbutton4");
-        button4.textContent = "Click On";
-        button4.classList.add("highlighted"); // Add a class to indicate highlighted state
-        button4.addEventListener('click', function () {
+        const clickButton = document.createElement("button");
+        clickButton.classList.add("clickVidButton");
+        clickButton.textContent = "Click On";
+        clickButton.classList.add("highlighted"); // Add a class to indicate highlighted state
+        clickButton.addEventListener('click', function () {
             toggleOverlay();
             updateClickButtonLabel();
         });
 
-        const button5 = document.createElement("button");
-        button5.classList.add("vidbutton5");
-        button5.textContent = "Grid";
-        button5.classList.add("highlighted"); // Add a class to indicate highlighted state
-        button5.addEventListener('click', function () {
+        const gridButton = document.createElement("button");
+        gridButton.classList.add("gridVidButton");
+        gridButton.textContent = "Grid";
+        gridButton.classList.add("highlighted"); // Add a class to indicate highlighted state
+        gridButton.addEventListener('click', function () {
             toggleGrid();
         });
 
-        const button6 = document.createElement("button");
-        button6.classList.add("vidbutton6");
-        button6.textContent = "Toggle Feed";
-        button6.addEventListener('click', function () {
+        const feedToggleButton = document.createElement("button");
+        feedToggleButton.classList.add("feedToggleVidButton");
+        feedToggleButton.textContent = "Toggle Feed";
+        feedToggleButton.addEventListener('click', function () {
             toggleFeed();
         });
-        if (llURL === 'Not Available') button6.style.visibility = 'hidden'; // Button isn't needed if another feed isn't added
+        if (llURL === 'Not Available') feedToggleButton.style.display = 'none'; // Button isn't needed if another feed isn't added
 
-        const button7 = document.createElement("button");
-        button7.classList.add("vidbutton7");
-        button7.textContent = "Click AF Off";
-        button7.addEventListener('click', function () {
-            toggleClickAF();
+        const playerZoomButton = document.createElement("button");
+        playerZoomButton.classList.add("playerZoomMenu");
+        playerZoomButton.textContent = "Player Zoom";
+        playerZoomButton.addEventListener('mouseenter', () => {
+            playerZoomButton.classList.add('active');
         });
-
-        const button8 = document.createElement("button");
-        button8.classList.add("vidbutton8");
-        button8.textContent = "Swap Menu";
-        button8.addEventListener('click', function () {
-            openSwapDialog();
-        });
-
-        const button9 = document.createElement("button");
-        button9.classList.add("vidbutton9");
-        button9.textContent = "Player Zoom";
-        button9.addEventListener('mouseenter', () => {
-            button9.classList.add('active');
-        });
-        button9.addEventListener('mouseleave', () => {
-            button9.classList.remove('active');
+        playerZoomButton.addEventListener('mouseleave', () => {
+            playerZoomButton.classList.remove('active');
         })
 
         const pzCont = document.createElement("div");
@@ -895,7 +751,15 @@ document.addEventListener('DOMContentLoaded', function () {
             pzCont.appendChild(pzButton);
         }
 
-        button9.appendChild(pzCont);
+        playerZoomButton.appendChild(pzCont);
+
+        const commandDisplay = document.createElement("p");
+        commandDisplay.id = "commandDisplay";
+
+        const buttonContainerLeft = document.createElement("div");
+        buttonContainerLeft.id = "button-container-left";
+        const buttonContainerRight = document.createElement("div");
+        buttonContainerRight.id = "button-container-right";
 
         const videoContainer = document.createElement("div");
         videoContainer.id = "video-container";
@@ -948,16 +812,15 @@ document.addEventListener('DOMContentLoaded', function () {
         canvasOverlay.style.height = '100%';
         canvasOverlay.style.zIndex = '2';
 
+        buttonContainerLeft.appendChild(presetsButton);
+        buttonContainerLeft.appendChild(playerZoomButton);
+        buttonContainerLeft.appendChild(feedToggleButton);
+        buttonContainerRight.appendChild(clickButton);
+        buttonContainerRight.appendChild(gridButton);
 
-        buttonDiv.appendChild(button2);
-        // buttonDiv.appendChild(button8);
-        buttonDiv.appendChild(button9);
-        buttonDiv.appendChild(button6);
-        // buttonDiv.appendChild(button7);
-        // buttonDiv.appendChild(button3);
-        buttonDiv.appendChild(button4);
-        buttonDiv.appendChild(button5);
-
+        buttonDiv.appendChild(buttonContainerLeft);
+        buttonDiv.appendChild(commandDisplay);
+        buttonDiv.appendChild(buttonContainerRight);
 
         // Add the iframe and overlays to the video-container
         videoContainer.appendChild(iframe);
@@ -1014,7 +877,6 @@ function setupEventListeners() {
 
     function handleRightClick(event) {
         event.preventDefault(); // Prevent the default context menu from appearing
-        // toggleOverlayZIndex();
     }
 
     // Remove existing listeners if needed
@@ -1053,15 +915,15 @@ const toggleOverlay = () => {
 
 const toggleGrid = () => {
     const boxOverlay = document.getElementById('boxoverlay');
-    const button5 = document.querySelector('.vidbutton5'); // Adjust selector as needed
+    const gridButton = document.querySelector('.vidgridButton'); // Adjust selector as needed
 
     if (boxOverlay.style.display === 'block') {
         boxOverlay.style.display = 'none';
-        button5.classList.remove('highlighted');
+        gridButton.classList.remove('highlighted');
 
     } else {
         boxOverlay.style.display = 'block';
-        button5.classList.add('highlighted');
+        gridButton.classList.add('highlighted');
 
     }
 
@@ -1077,74 +939,22 @@ const toggleFeed = () => {
     }
 };
 
-const toggleClickAF = () => {
-    const button7 = document.querySelector('.vidbutton7'); // Adjust selector as needed
-
-    if (!(button7.classList.contains('highlighted'))) {
-        button7.classList.add('highlighted');
-        clickAFOff = true;
-    } else {
-        button7.classList.remove('highlighted');
-        clickAFOff = false;
-    }
-};
-
 function updateClickButtonLabel() {
     const iframe = document.getElementById("twitchIframe");
-    const button4 = document.querySelector('.vidbutton4'); // Adjust selector as needed
-    const button3 = document.querySelector('.vidbutton3'); // Adjust selector as needed
-    const button7 = document.querySelector('.vidbutton7'); // Adjust selector as needed
+    const clickButton = document.querySelector('.clickVidButton'); // Adjust selector as needed
 
 
     // Use getComputedStyle to get the actual zIndex if needed
     const isOverlayOn = iframe.style.zIndex === '1';
     // Update button label based on the condition
-    button4.textContent = isOverlayOn ? "Click On" : "Click Off";
+    clickButton.textContent = isOverlayOn ? "Click On" : "Click Off";
 
     if (isOverlayOn) {
-        // button3.style.visibility = 'visible'; // Show button3
-        // button7.style.visibility = 'visible'; // Show button7
-        button4.classList.add('highlighted');
+        clickButton.classList.add('highlighted');
     } else {
-        // button3.style.visibility = 'hidden'; // Hide button3
-        // button7.style.visibility = 'hidden'; // Hide button7
-        button4.classList.remove('highlighted');
+        clickButton.classList.remove('highlighted');
     }
 }
-
-// Function to update button highlight based on clickOverlay zIndex
-const updateButtonHighlight = () => {
-    const clickOverlay = document.getElementById('clickoverlay');
-    const button3 = document.querySelector('.vidbutton3');
-
-    if (clickOverlay && button3) {
-        if (clickOverlay.style.zIndex === '2') {
-            button3.classList.add('highlighted');
-        } else {
-            button3.classList.remove('highlighted');
-        }
-    }
-};
-
-const toggleOverlayZIndex = () => {
-    const canvasOverlay = document.getElementById('canvasoverlay');
-    const canvasContainer = document.querySelector('.canvas-container');
-    const clickOverlay = document.getElementById('clickoverlay');
-    const iframe = document.getElementById("twitchIframe");
-    const videoPlaceholder = document.getElementById("video-placeholder");
-
-    if (clickOverlay.style.zIndex === '3') {
-        clickOverlay.style.zIndex = '2';
-        canvasOverlay.style.zIndex = '3';
-        canvasContainer.style.display = '';
-        loadcanvas();
-    } else if (clickOverlay.style.zIndex === '2') {
-        clickOverlay.style.zIndex = '3';
-        canvasOverlay.style.zIndex = '2';
-        canvasContainer.style.display = 'none';
-    }
-    updateButtonHighlight();
-};
 
 
 // Main event listener to handle clicks on the overlay
@@ -1798,23 +1608,12 @@ function loadclickoverlay() {
     let clickCamName;
 
     clickOverlay.addEventListener('mousedown', (e) => {
-        const iframeRect = iframe.getBoundingClientRect();
-        const iframeWidth = iframeRect.width;
-        const iframeHeight = iframeRect.height;
-
-        const relativeX = e.clientX - iframeRect.left;
-        const relativeY = e.clientY - iframeRect.top;
-
         // Handle scrollwheel clicks
         if (e.button === 1) {
             e.preventDefault();
             swapSelectedCam(selectedCamera, getClickCam(e));
             return;
         }
-        // Ignore left-clicks
-        // else if (e.button === 0) {
-        //     return;
-        // }
 
         else if (e.button === 2) {
             // holdTimer = setTimeout(() => {
@@ -1823,74 +1622,87 @@ function loadclickoverlay() {
             const contentWidth = 1920;
             const contentHeight = 1080;
             const contentAspectRatio = contentWidth / contentHeight;
-
             let effectiveWidth, effectiveHeight;
 
-            if (iframeWidth / iframeHeight > contentAspectRatio) {
-                effectiveHeight = iframeHeight;
-                effectiveWidth = effectiveHeight * contentAspectRatio;
-            } else {
-                effectiveWidth = iframeWidth;
-                effectiveHeight = effectiveWidth / contentAspectRatio;
-            }
+            function positionZoomDialogAtClick(e) {
+                function getActiveCamScale(videoContainer) {
+                    const CAM_SCALES = {
+                        cam1: 1.5,
+                        cam2: 2.9,
+                        cam3: 2.9,
+                        cam4: 2.9,
+                        cam5: 2.9,
+                        cam6: 2.9,
+                    };
 
-            const horizontalOffset = (iframeWidth - effectiveWidth) / 2;
-            const verticalOffset = (iframeHeight - effectiveHeight) / 2;
-
-            globalScaledX = (relativeX - horizontalOffset) / effectiveWidth * contentWidth;
-            globalScaledY = (relativeY - verticalOffset) / effectiveHeight * contentHeight;
-
-            // Ensure the dialog is appended to clickOverlay
-            if (zoomDialog.parentNode !== clickOverlay) {
-                // Remove from document body if necessary
-                if (zoomDialog.parentNode === document.body) {
-                    try {
-                        document.body.removeChild(zoomDialog);
-                    } catch (error) {
-                        console.error("Error removing dialog from body:", error);
+                    if (!videoContainer) return 1;
+                    for (const [camClass, scale] of Object.entries(CAM_SCALES)) {
+                        if (videoContainer.classList.contains(camClass)) {
+                            return scale;
+                        }
                     }
+                    return 1;
                 }
-                // Append to clickOverlay
-                clickOverlay.appendChild(zoomDialog);
+
+                const videoContainer = document.getElementById('video-container');
+                const scale = getActiveCamScale(videoContainer);
+
+                const iframeRect = iframe.getBoundingClientRect();
+                const iframeWidth = iframeRect.width;
+                const iframeHeight = iframeRect.height;
+
+                const unscaledWidth = iframe.offsetWidth;
+                const unscaledHeight = iframe.offsetHeight;
+
+                // Click position within the zoomed iframe box, mapped proportionally to unscaled size
+                const relativeX = e.clientX - iframeRect.left;
+                const relativeY = e.clientY - iframeRect.top;
+
+                const unscaledX = (relativeX / iframeWidth) * unscaledWidth;
+                const unscaledY = (relativeY / iframeHeight) * unscaledHeight;
+
+                // Ensure dialog is in clickOverlay
+                if (zoomDialog.parentNode !== clickOverlay) {
+                    if (zoomDialog.parentNode === document.body) {
+                        try {
+                            document.body.removeChild(zoomDialog);
+                        } catch (error) {
+                            console.error("Error removing dialog from body:", error);
+                        }
+                    }
+                    clickOverlay.appendChild(zoomDialog);
+                }
+
+                // Inverse-scale dialog so visual size stays constant when zoomed
+                zoomDialog.style.display = 'block';
+                zoomDialog.style.transformOrigin = 'top left';
+                zoomDialog.style.transform = `scale(${1 / scale})`;
+
+                const dialogWidth = zoomDialog.offsetWidth / scale;
+                const dialogHeight = zoomDialog.offsetHeight / scale;
+                const overlayWidth = clickOverlay.offsetWidth;
+                const overlayHeight = clickOverlay.offsetHeight;
+
+                let left = unscaledX;
+                let top = unscaledY - 0.1 * dialogHeight;
+
+                if (left + dialogWidth > overlayWidth) {
+                    left = Math.max(0, overlayWidth - dialogWidth);
+                }
+                if (left < 0) {
+                    left = 0;
+                }
+                if (top + dialogHeight > overlayHeight) {
+                    top = Math.max(0, overlayHeight - dialogHeight);
+                }
+                if (top < 0) {
+                    top = 0;
+                }
+
+                return { left, top };
             }
 
-            // Ensure dialog is displayed and positioned
-            zoomDialog.style.display = 'block'; // Ensure visibility
-
-            // Measure dialog size after it is displayed
-            const dialogWidth = zoomDialog.offsetWidth;
-            const dialogHeight = zoomDialog.offsetHeight;
-
-            // Get bounding rectangle of clickOverlay
-            const clickOverlayRect = clickOverlay.getBoundingClientRect();
-
-            // Calculate initial position for zoomDialog
-            let left = e.clientX - clickOverlayRect.left;
-            let top = e.clientY - clickOverlayRect.top;
-
-            // Adjust position to ensure the dialog fits within the boundaries of clickOverlay
-            if (left < 0) {
-                left = 0;
-            }
-            if (top < 0) {
-                top = 0;
-            }
-            if (left + dialogWidth > clickOverlayRect.width) {
-                left = clickOverlayRect.width - dialogWidth;
-            }
-            if (top + dialogHeight > clickOverlayRect.height) {
-                top = clickOverlayRect.height - dialogHeight;
-            }
-
-            // Apply a 10% margin to the top position
-            top -= 0.1 * dialogHeight;
-
-            // Ensure the dialog does not exceed the top edge
-            if (top < 0) {
-                top = 0;
-            }
-
-            // Set the final position
+            const { left, top } = positionZoomDialogAtClick(e);
             zoomDialog.style.left = `${left}px`;
             zoomDialog.style.top = `${top}px`;
 
@@ -1898,65 +1710,6 @@ function loadclickoverlay() {
             // }, holdThreshold);
         }
     });
-
-    // clickOverlay.addEventListener('mouseup', (e) => {
-    //     // Ignore right-clicks
-    //     if (e.button === 2) {
-    //         return;
-    //     }
-
-    //     clearTimeout(holdTimer);
-    //     if (zoomDialog.style.display !== 'block') {
-    //         // Handle normal click
-    //         console.log(`Raw click coordinates: X=${e.clientX}, Y=${e.clientY}`);
-
-    //         const iframeRect = iframe.getBoundingClientRect();
-    //         const iframeWidth = iframeRect.width;
-    //         const iframeHeight = iframeRect.height;
-
-    //         const relativeX = e.clientX - iframeRect.left;
-    //         const relativeY = e.clientY - iframeRect.top;
-
-    //         const contentWidth = 1920;
-    //         const contentHeight = 1080;
-    //         const contentAspectRatio = contentWidth / contentHeight;
-
-    //         let effectiveWidth, effectiveHeight;
-
-    //         if (iframeWidth / iframeHeight > contentAspectRatio) {
-    //             effectiveHeight = iframeHeight;
-    //             effectiveWidth = effectiveHeight * contentAspectRatio;
-    //         } else {
-    //             effectiveWidth = iframeWidth;
-    //             effectiveHeight = effectiveWidth / contentAspectRatio;
-    //         }
-
-    //         const horizontalOffset = (iframeWidth - effectiveWidth) / 2;
-    //         const verticalOffset = (iframeHeight - effectiveHeight) / 2;
-
-    //         const scaledX = (relativeX - horizontalOffset) / effectiveWidth * contentWidth;
-    //         const scaledY = (relativeY - verticalOffset) / effectiveHeight * contentHeight;
-
-    //         let isWithinBox = false;
-    //         for (const box of boxBoundaries) {
-    //             if (
-    //                 relativeX >= box.x &&
-    //                 relativeX <= box.x + box.width &&
-    //                 relativeY >= box.y &&
-    //                 relativeY <= box.y + box.height
-    //             ) {
-    //                 isWithinBox = true;
-    //                 break;
-    //             }
-    //         }
-
-    //         if (isWithinBox) {
-    //             sendclickCommand(scaledX, scaledY);
-    //         } else {
-    //             console.log("Click is outside the box boundaries.");
-    //         }
-    //     }
-    // });
 
     // Scrollwheel for zoom
     clickOverlay.addEventListener('wheel', (e) => {
@@ -1999,6 +1752,8 @@ function loadclickoverlay() {
     }
 
     function getClickCam(e) {
+        const vidContainerClass = document.getElementById('video-container').classList
+        const checkPlayerZoom = (vidContainerClass.length == 0)
         const iframeRect = iframe.getBoundingClientRect();
         const iframeWidth = iframeRect.width;
         const iframeHeight = iframeRect.height;
@@ -2007,7 +1762,8 @@ function loadclickoverlay() {
         const relativeY = e.clientY - iframeRect.top;
 
         const slot = getBoxId(relativeX, relativeY);
-        const key = `cam${slot}`;
+        // const key = `cam${slot}`;
+        const key = (checkPlayerZoom) ? `cam${slot}` : vidContainerClass[0];
         const camName = localStorage.getItem(key);
         return camName;
     }
@@ -2920,6 +2676,23 @@ function sendAutoFocusCommand(value) {
 
 }
 
+function setCommandDisplay(command) {
+    let clearDisplayTimeoutId = null;
+    const commandDisplay = document.getElementById('commandDisplay');
+    if (!commandDisplay) return;
+
+    commandDisplay.textContent = command;
+
+    if (clearDisplayTimeoutId !== null) {
+        clearTimeout(clearDisplayTimeoutId);
+    }
+
+    clearDisplayTimeoutId = setTimeout(() => {
+        commandDisplay.textContent = '';
+        clearDisplayTimeoutId = null;
+    }, 3000);
+}
+
 // Function to send a command to the backend endpoint
 async function sendCommand(command) {
     try {
@@ -2936,6 +2709,7 @@ async function sendCommand(command) {
         }
 
         console.log('Command sent successfully');
+        setCommandDisplay(command);
     } catch (error) {
         console.error('Error sending command:', error);
     }
@@ -3027,15 +2801,19 @@ function setPresetSwap(selected) {
 
         switch (currentCam) {
             case 'chin':
+            case 'Chin':
                 sendCommand('!swap chin chin2');
                 break;
             case 'chin2':
+            case 'Chin2':
                 sendCommand('!swap chin2 chin3');
                 break;
             case 'chin3':
+            case 'Chin3':
                 sendCommand('!swap chin3 chin4');
                 break;
             case 'chin4':
+            case 'Chin4':
                 sendCommand('!swap chin4 chin');
                 break;
             default:
@@ -3811,15 +3589,6 @@ function handleHotkeyswap(event) {
 
     // Send the command
     sendCommand(command);
-
-    // Display the command in the commandDisplay element
-    //const commandDisplay = document.getElementById('commandDisplay');
-    //commandDisplay.textContent = `Swap 1 ${event.key}`;
-
-    // Clear the display after 3 seconds
-    //setTimeout(() => {
-    //    commandDisplay.textContent = '';
-    //}, 3000);
 }
 
 function ptzCFocus(focusSpeed) {
@@ -4063,11 +3832,6 @@ function executeHotkeyAction(cameraName, preset, isCustom) {
     } else {
         sendLoadCommand(cameraName, preset);
     }
-    //const commandDisplay = document.getElementById('commandDisplay');
-    //commandDisplay.textContent = `(${keysPressed}) - load ${cameraName} ${preset}`;
-    //setTimeout(() => {
-    //    commandDisplay.textContent = '';
-    //}, 3000);
 }
 
 // Attach the handleHotkey function to the keypress event
@@ -4611,13 +4375,6 @@ function sendAreazoomCommand(scaledX, scaledY, zoom, cameraName) {
         sendCommand(ptzareazoomCommand);
         console.log("Command sent:", ptzareazoomCommand);
 
-        //  const commandDisplay = document.getElementById('commandDisplay');
-        // commandDisplay.textContent = `Click sent for: ${effectiveCameraName}`;
-
-        // setTimeout(() => {
-        //     commandDisplay.textContent = '';
-        // }, 3000);
-
         document.getElementById('zoomInput').value = '';
         document.getElementById('zoomInput').blur();
         document.getElementById('zoomSlider').value = 0;
@@ -4661,15 +4418,6 @@ function ssendAreazoomCommand(scaledX, scaledY, zoom) {
         sendCommand(ptzareazoomCommand);
         console.log("Command sent:", ptzareazoomCommand);
 
-        // Display message in header bar
-        //   const commandDisplay = document.getElementById('commandDisplay');
-        //  commandDisplay.textContent = `Click sent for: ${selectedCameraName}`;
-
-        // Clear the message after 3 seconds
-        //   setTimeout(() => {
-        //       commandDisplay.textContent = '';
-        //   }, 3000); // Clears message after 3 seconds
-
         // Clear zoom input boxes
         document.getElementById('zoomInput').value = '';
         document.getElementById('zoomInput').blur();
@@ -4701,15 +4449,6 @@ function sendcenterCommand(scaledX, scaledY) {
         // Send the command immediately
         sendCommand(ptzcenterCommand);
         console.log("Command sent:", ptzcenterCommand);
-
-        // Display message in header bar
-        //    const commandDisplay = document.getElementById('commandDisplay');
-        //   commandDisplay.textContent = `Click sent for: ${selectedCameraName}`;
-
-        // Clear the message after 3 seconds
-        //  setTimeout(() => {
-        //       commandDisplay.textContent = '';
-        //    }, 3000); // Clears message after 3 seconds
 
         // Clear zoom input boxes
         document.getElementById('zoomInput').value = '';
@@ -4752,15 +4491,6 @@ function sendclickCommand(scaledX, scaledY, zoom) {
         // Send the command immediately
         // sendCommand(ptzclickCommand);
         console.log("Command sent:", ptzclickCommand);
-
-        // Display message in header bar
-        //const commandDisplay = document.getElementById('commandDisplay');
-        //commandDisplay.textContent = `Click sent x: ${intX} y: ${intY} z: ${zoomLevel}`;
-
-        // Clear the message after 3 seconds
-        // setTimeout(() => {
-        //    commandDisplay.textContent = '';
-        //}, 3000); // Clears message after 3 seconds
 
         // Clear zoom input boxes
         document.getElementById('zoomInput').value = '';
@@ -5190,11 +4920,15 @@ async function handlePtzsave(message) {
     const camName = await capsCamName(messageArr[1]);
     const presetName = messageArr[2];
 
-    // const presetList = camerasData.cameras.find(camera => camera.name === camName).presets;
+    const presetList = camerasData.cameras.find(camera => camera.name === camName).presets;
 
-    // if (!presetList.includes(presetName)) {
-    addNewPreset(camName, presetName);
-    // }
+    if (!presetList.includes(presetName)) {
+        addNewPreset(camName, presetName);
+
+        const selectedCameraData = camerasData.cameras.find(camera => camera.name === camName);
+        populatePresetPad(selectedCameraData.presets);
+        adjustLayout();
+    }
 }
 
 // Chat listener
