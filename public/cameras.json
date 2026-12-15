@@ -46,6 +46,7 @@
         "penb",
         "penl",
         "penr",
+        "penotmp",
         "pole",
         "pool",
         "pooll",
@@ -61,7 +62,8 @@
         "stompyfood",
         "sunrise",
         "water",
-        "winniebush"
+        "winniebush",
+        "test"
       ]
     },
     {
@@ -591,6 +593,8 @@
     {
       "name": "ParrotIn",
       "presets": [
+        "bowll",
+        "bowlm",
         "bowlr",
         "farcorner",
         "farcornerf",
@@ -765,6 +769,7 @@
         "pit2",
         "pit3",
         "topleft",
+        "topleftr",
         "windowl",
         "windowr"
       ]
@@ -851,6 +856,7 @@
       "presets": [
         "belowplatforml",
         "boxtmp",
+        "crate",
         "downleft",
         "downright",
         "farcorner",

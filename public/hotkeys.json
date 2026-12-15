@@ -200,7 +200,8 @@
     "haystack": "hs",
     "penb": "pb",
     "purplebaser": "pubr",
-    "winniebush": "wb"
+    "winniebush": "wb",
+    "penotmp": "ptmp"
   },
   "Fox": {
     "backleftcorner": "blc",
@@ -847,7 +848,8 @@
     "pit3": "p3",
     "topleft": "tl",
     "windowl": "wl",
-    "windowr": "wr"
+    "windowr": "wr",
+    "topleftr": "tlr"
   },
   "EmuCover": {
     "center": "c",
@@ -969,7 +971,9 @@
     "rightcorner": "rc",
     "window": "w",
     "farcornerf": "fcf",
-    "miasleep": "ms"
+    "miasleep": "ms",
+    "bowlm": "bm",
+    "bowll": "bl"
   },
   "MacawIn": {
     "farcorner": "fc",
