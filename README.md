@@ -25,7 +25,7 @@ The tool was originally created by Dansza and Wazix11.
 - Click the Settings cog next to "Alveus PTZ" and then "Twitch Settings".
   Enter your twitch name and OAuth key
 
-- Under "Interface Settings" tick "Enable Full PTZ Perms" if you have ptzmove / ptztilt etc perms. Otherwise, tick "Enable Advanced Sub Controls"
+- Under "Interface Settings" tick "Enable Advanced Sub Controls"
 
 
 ## To Update:
