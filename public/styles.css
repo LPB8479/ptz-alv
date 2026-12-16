@@ -1744,6 +1744,12 @@ body {
     height: 44px;
 }
 
+#button-container-left,
+#button-container-right {
+    display: flex;
+    align-items: flex-start;
+}
+
 /* General button styles */
 .button-container button {
     background-color: var(--button-bkgd-color); /* Button background color */
@@ -1815,7 +1821,7 @@ body {
     background-color: #1e88e5;
 }
 
-.playerZoomButton {
+.playerZoomMenu {
     min-width: 150px;
 }
 
@@ -1826,11 +1832,11 @@ body {
     min-width: 10px;
 }
 
-.playerZoomButton.active {
+.playerZoomMenu.active {
     z-index: 99;
 }
 
-.playerZoomButton.active .player-zoom-container {
+.playerZoomMenu.active .player-zoom-container {
     display: grid;
     grid-template-columns: repeat(3, auto);
 }
