@@ -3,7 +3,6 @@
     {
       "name": "Pasture",
       "presets": [
-        "test",
         "angel",
         "barn",
         "barn2",
