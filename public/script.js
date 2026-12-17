@@ -587,8 +587,8 @@ document.addEventListener('DOMContentLoaded', function () {
         presetCards.forEach(card => {
             card.classList.remove('hidden');
         });
-        const savedCheckboxState = localStorage.getItem('fullPTZCheckboxState');
-        const isFullPTZEnabled = savedCheckboxState === 'true';
+        const savedCheckboxState = localStorage.getItem('advSubCheckboxState');
+        const isAdvSubEnabled = savedCheckboxState === 'true';
         toggleDirectionContainer(isAdvSubEnabled);
     };
 
@@ -640,8 +640,8 @@ document.addEventListener('DOMContentLoaded', function () {
         presetCards.forEach(card => {
             card.classList.remove('hidden');
         });
-        const savedCheckboxState = localStorage.getItem('fullPTZCheckboxState');
-        const isFullPTZEnabled = savedCheckboxState === 'true';
+        const savedCheckboxState = localStorage.getItem('advSubCheckboxState');
+        const isAdvSubEnabled = savedCheckboxState === 'true';
         toggleDirectionContainer(isAdvSubEnabled);
     };
 
