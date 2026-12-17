@@ -29,10 +29,6 @@ The tool was originally created by Dansza and Wazix11.
 
 
 ## To Update:
-Redownload the repo and replace the old files with the new ones.
-
-### Upgrade NOTE:
-Do not overwrite your existing config.json, public/hotkeys.json, public/custom-hotkeys.json, and public/custom-presets.json files with the template files from GitHub.
-These files contain your custom configurations and presets. Overwriting them will revert your settings to the default values provided in the template files.
-
-Overwriting public/cameras.json will remove your custom cam order but will add new presets and cams
+1. Close the ptz server.
+2. Run update.bat and follow the instructions in the Command Prompt.
+3. Restart the server.
