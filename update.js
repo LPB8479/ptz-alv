@@ -1,11 +1,14 @@
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import extract from 'extract-zip';
+// Built-in Node modules (CommonJS require)
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const readline = require('node:readline/promises');
+const { stdin: input, stdout: output } = require('node:process');
+const AdmZip = require('adm-zip');
 
 const OWNER = 'LPB_84';
 const REPO = 'ptz-alv';
-const BRANCH = 'main';
+const BRANCH = 'update';
 
 // App root folder and local config path
 const APP_DIR = process.cwd();
@@ -47,6 +50,7 @@ function shouldCopy(src, sourceDir) {
     return true;
 }
 
+// Loads config.json as an object, or returns {} if it doesn't exist yet
 async function readConfig() {
     try {
         const raw = await fs.readFile(CONFIG_FILE, 'utf8');
@@ -119,9 +123,11 @@ async function promptOptionalFileUpdate(sourceDir) {
 async function run() {
     console.log('Checking GitHub for updates...');
 
+    // Read current commit SHA from config.json (preserving auth fields)
     const config = await readConfig();
     const currentSha = typeof config.commitSha === 'string' ? config.commitSha.trim() : '';
 
+    // Check latest commit on the branch via GitHub API
     const metaRes = await fetch(
         `https://api.github.com/repos/${OWNER}/${REPO}/commits/${BRANCH}`,
         { headers: { 'User-Agent': `${REPO}-updater` } }
@@ -139,10 +145,10 @@ async function run() {
     console.log(`New version found (${latestSha.slice(0, 7)}). Downloading...`);
 
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), `${REPO}-`));
-    const zipPath = path.join(tmpDir, 'update.zip');
     const extractDir = path.join(tmpDir, 'extracted');
 
     try {
+        // Download the latest branch ZIP into memory and extract it with adm-zip
         const zipRes = await fetch(
             `https://codeload.github.com/${OWNER}/${REPO}/zip/refs/heads/${BRANCH}`
         );
@@ -150,13 +156,14 @@ async function run() {
             throw new Error(`Download failed (HTTP ${zipRes.status})`);
         }
 
-        await fs.writeFile(zipPath, Buffer.from(await zipRes.arrayBuffer()));
-        await extract(zipPath, { dir: extractDir });
+        const zipBuffer = Buffer.from(await zipRes.arrayBuffer());
+        const zip = new AdmZip(zipBuffer);
+        zip.extractAllTo(extractDir, true);;
 
         const [rootFolder] = await fs.readdir(extractDir);
         const sourceDir = path.join(extractDir, rootFolder);
 
-        // 1. Copy all non-skipped files first
+        // 1. Copy updated files while skipping protected paths and extensions
         await fs.cp(sourceDir, APP_DIR, {
             recursive: true,
             force: true,
@@ -166,7 +173,7 @@ async function run() {
         // 2. Prompt for the optional file before the temp directory is deleted
         await promptOptionalFileUpdate(sourceDir);
 
-        // 3. Save the new commit SHA to config.json
+        // 3. Save the new commit SHA to config.json without clobbering existing keys
         const latestConfig = await readConfig();
         latestConfig.commitSha = latestSha;
         await fs.writeFile(CONFIG_FILE, `${JSON.stringify(latestConfig, null, 2)}\n`, 'utf8');
