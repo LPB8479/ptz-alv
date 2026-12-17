@@ -30,5 +30,5 @@ The tool was originally created by Dansza and Wazix11.
 
 ## To Update:
 1. Close the ptz server.
-2. Run update.bat.
+2. Run update.bat and follow the instructions in the Command Prompt.
 3. Restart the server.

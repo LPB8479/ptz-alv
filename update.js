@@ -6,9 +6,9 @@ const readline = require('node:readline/promises');
 const { stdin: input, stdout: output } = require('node:process');
 const AdmZip = require('adm-zip');
 
-const OWNER = 'LPB_84';
+const OWNER = 'LPB8479';
 const REPO = 'ptz-alv';
-const BRANCH = 'update';
+const BRANCH = 'main';
 
 // App root folder and local config path
 const APP_DIR = process.cwd();
