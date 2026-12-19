@@ -915,7 +915,7 @@ const toggleOverlay = () => {
 
 const toggleGrid = () => {
     const boxOverlay = document.getElementById('boxoverlay');
-    const gridButton = document.querySelector('.vidgridButton'); // Adjust selector as needed
+    const gridButton = document.querySelector('.gridVidButton'); // Adjust selector as needed
 
     if (boxOverlay.style.display === 'block') {
         boxOverlay.style.display = 'none';
@@ -4814,7 +4814,13 @@ function playerZoom(slot) {
 }
 
 async function capsCamName(name) {
-    name = name.toString();
+    if (name == null) {
+        console.log(`null error, capsCamName, ${name}`)
+        return;
+    }
+    if (typeof name == String) {
+        name = name.toString()
+    };
     if (name != name.toLowerCase()) {
         return name;
     } else {
