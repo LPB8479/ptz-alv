@@ -1,14 +1,13 @@
 @echo off
 cd /d "%~dp0"
 
-REM Check if any running node.exe process has "server.js" in its command line
+REM Check if any port 3000 is in use (meaning the server is active)
 set "APP_DIR=%~dp0"
 set "SERVER_RUNNING="
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$dir = [Regex]::Escape($env:APP_DIR.TrimEnd('\'));" ^
-  "$procs = Get-CimInstance Win32_Process -Filter \"Name = 'node.exe'\";" ^
-  "$hit = $procs | Where-Object { $_.CommandLine -and ($_.CommandLine -match 'server\.js') -and ($_.CommandLine -match $dir) };" ^
-  "if ($hit) { exit 10 } else { exit 0 }"
+  "$port = 3000;" ^
+  "$listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue;" ^
+  "if ($listener) { exit 10 } else { exit 0 }"
 
 if errorlevel 10 (
   echo.
