@@ -3601,6 +3601,31 @@ function handleHotkeyswap(event) {
     sendCommand(command);
 }
 
+//'-', '=', '+', '[', ']'
+function handleHotkeyZoomFocus(event) {
+    if (event.repeat) return;
+
+    let command = '';
+    switch (event.key) {
+        case '-':
+            command = `!ptzzoom ${selectedCamera.toLowerCase()} 70${checkNFC()}`;
+            break;
+        case '=':
+        case '+':
+            command = `!ptzzoom ${selectedCamera.toLowerCase()} 130${checkNFC()}`;
+            break;
+        case '[':
+            command = `!ptzfocus ${selectedCamera.toLowerCase()} -50`;
+            break;
+        case ']':
+            command = `!ptzfocus ${selectedCamera.toLowerCase()} 50`;
+            break;
+    }
+
+    // Send the command
+    sendCommand(command);
+}
+
 function ptzCFocus(focusSpeed) {
     const command = `!ptzcfocus ${selectedCamera.toLowerCase()} ${focusSpeed}`;
     sendCommand(command);
@@ -3670,6 +3695,12 @@ function handleKeyDown(event) {
     if ((savedSwapHotkeyCheckboxState == 'true') && (swapKeys.includes(event.key) || (event.ctrlKey && event.key >= '2' && event.key <= '6'))) {
         // Ctrl key is held and a number key (2-6) is pressed
         handleHotkeyswap(event);
+    }
+
+    // Enable plus and minus for zoom and brackets for focus
+    const zoomFocusKeys = ['-', '=', '+', '[', ']'];
+    if ((savedSwapHotkeyCheckboxState == 'true') && (zoomFocusKeys.includes(event.key))) {
+        handleHotkeyZoomFocus(event);
     }
 
     // Reset lastKeyPressed if it's not one of the arrow keys or number keys
