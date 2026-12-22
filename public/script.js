@@ -1714,6 +1714,7 @@ function loadclickoverlay() {
     // Scrollwheel for zoom
     clickOverlay.addEventListener('wheel', (e) => {
         e.preventDefault();
+        if (getClickCam(e) == null) return;
         let command = `!ptzzoom ${getClickCam(e)} `;
         if (event.deltaY < 0) {
             command += "130"
@@ -1765,6 +1766,15 @@ function loadclickoverlay() {
         // const key = `cam${slot}`;
         const key = (checkPlayerZoom) ? `cam${slot}` : vidContainerClass[0];
         const camName = localStorage.getItem(key);
+        if (camName == null) {
+            console.log({
+                "function": "getClickCam",
+                "xcoord": relativeX,
+                "ycoord": relativeY,
+                "slot": key,
+                "cam": camName
+            })
+        }
         return camName;
     }
 }

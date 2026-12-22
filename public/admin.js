@@ -707,7 +707,7 @@ function showCamera() {
 
 // Manage Camera presets table
 function showCameraDetails(cameraName) {
-    const isAdvSubEnabled = localStorage.getItem('advSubCheckboxState') === 'false';
+    const isAdvSubEnabled = localStorage.getItem('advSubCheckboxState') === 'true';
     const mainContent = document.getElementById('mainContent');
     mainContent.innerHTML = `
         <div id="cameraDetails">
