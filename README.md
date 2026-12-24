@@ -41,6 +41,6 @@ This system only works for Windows systems.
 - **`-` / `+` or `scrollwheel up/down`:** Adjust zoom by 30
 - **`[` / `]`:** Adjust focus by 50
 
-### If the selected cam is not correct when clicking on a slot with middle mouse button, run !scenecams (in "other" menu on left) and try again
+#### If the selected cam is not correct when clicking on a slot with middle mouse button, run !scenecams (in "other" menu on left) and try again
 
-## If you have any questions, feel free to message @lpb_84 on Twitch
+### If you have any questions, feel free to message @lpb_84 on Twitch
