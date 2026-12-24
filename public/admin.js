@@ -196,29 +196,23 @@ function showInterfaceSettings() {
                 </td>
             </tr>            
             <tr>
-                <td><label class="field-label">Enable Continuous Move</label></td>
+                <td><label class="field-label">Enable Zoom and Focus hotkeys</label></td>
                 <td>
-                <input type="checkbox" class="edit-checkbox" id="MPVCheckbox" checked>
+                <input type="checkbox" class="edit-checkbox" id="zoomFocusHotkeyCheckbox" checked>
                 </td>
-            </tr>            
+            </tr>
             <tr>
-                <td><label class="field-label">Enable Continuous Focus</label></td>
+                <td><label class="field-label">Enable Custom Presets</label></td>
                 <td>
-                <input type="checkbox" class="edit-checkbox" id="cFocusCheckbox" checked>
+                <input type="checkbox" class="edit-checkbox" id="customPresetsCheckbox" checked>
                 </td>
-            </tr> 
+            </tr>
             <tr>
-                <td><label class="field-label">Enable Advanced Sub Controls</label></td>
+                <td><label class="field-label">Show alveusgg chat in console</label></td>
                 <td>
-                <input type="checkbox" class="edit-checkbox" id="advSubCheckbox" checked>
+                <input type="checkbox" class="edit-checkbox" id="showChatCheckbox" checked>
                 </td>
-            </tr> 
-            <tr>
-                <td><label class="field-label">Enable Full PTZ Perms</label></td>
-                <td>
-                <input type="checkbox" class="edit-checkbox" id="FullPTZCheckbox" checked>
-                </td>
-            </tr>            
+            </tr>           
         </table>
     `;
 
@@ -252,6 +246,29 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
             // Save checkbox state to localStorage when clicked
             checkbox.addEventListener('change', saveCheckboxState);
 
+            // Enable/Disable child checkboxes if applicable
+            if (checkboxId == 'arrowKeyCheckbox') {
+                checkbox.addEventListener('change', () => {
+                    const hotkeyCheckbox = checkbox;
+                    const swapHotkeyCheckbox = document.getElementById('swapHotkeyCheckbox');
+                    const zfHotkeyCheckbox = document.getElementById('zoomFocusHotkeyCheckbox');
+
+                    // Disable and grey out checkbox based on hotkey toggle state
+                    swapHotkeyCheckbox.disabled = !checkbox.checked;
+                    swapHotkeyCheckbox.style.opacity = checkbox.checked ? 1 : 0.5;
+                    zfHotkeyCheckbox.disabled = !checkbox.checked;
+                    zfHotkeyCheckbox.style.opacity = checkbox.checked ? 1 : 0.5;
+
+                    // Uncheck checkbox only when hotkey toggle is unchecked
+                    if (!checkbox.checked) {
+                        swapHotkeyCheckbox.checked = false;
+                        zfHotkeyCheckbox.checked = false;
+                        localStorage.setItem('swapHotkeyCheckboxState', 'false'); // Update localStorage
+                        localStorage.setItem('zoomFocusHotkeyCheckboxState', 'false');
+                    }
+                })
+            }
+
         } else {
             console.error(`${checkboxId} element not found.`);
         }
@@ -261,265 +278,12 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
     setupCheckbox('thumbnailCheckbox', 'thumbnailVisibility');
     setupCheckbox('CamerathumbnailCheckbox', 'CamerathumbnailVisibility');
     setupCheckbox('arrowKeyCheckbox', 'arrowKeyCheckboxState');
+    setupCheckbox('customPresetsCheckbox', 'customPresetsCheckboxState');
     setupCheckbox('swapHotkeyCheckbox', 'swapHotkeyCheckboxState');
-    setupCheckbox('advSubCheckbox', 'advSubCheckboxState');
-    setupCheckbox('FullPTZCheckbox', 'fullPTZCheckboxState', (isChecked) => {
-        // Call the function to toggle direction container defined in script.js
-        if (typeof toggleDirectionContainer === 'function') {
-            toggleDirectionContainer(isChecked);
-        }
-        document.getElementById('interfaceSettingsLink').click();
-    });
-
-    setupCheckbox('MPVCheckbox', 'MPVCheckboxState', (isChecked) => {
-        const fullPTZCheckbox = document.getElementById('FullPTZCheckbox');
-        const mpvCheckbox = document.getElementById('MPVCheckbox');
-
-        // Disable and grey out MPVCheckbox based on Full PTZ state
-        mpvCheckbox.disabled = !fullPTZCheckbox.checked;
-        mpvCheckbox.style.opacity = fullPTZCheckbox.checked ? 1 : 0.5;
-
-        // Uncheck MPVCheckbox only when FullPTZCheckbox is unchecked
-        if (!fullPTZCheckbox.checked) {
-            mpvCheckbox.checked = false;
-            localStorage.setItem('MPVCheckboxState', 'false'); // Update localStorage
-
-        }
-
-
-
-        // Call toggleMPV function (optional) based on initial state
-        if (typeof toggleMPV === 'function') {
-            toggleMPV(isChecked);
-        }
-    });
-
-    setupCheckbox('cFocusCheckbox', 'cFocusCheckboxState', (isChecked) => {
-        const fullPTZCheckbox = document.getElementById('FullPTZCheckbox');
-        const cFocusCheckbox = document.getElementById('cFocusCheckbox');
-
-        // Disable and grey out cFocusCheckbox based on Full PTZ state
-        cFocusCheckbox.disabled = !fullPTZCheckbox.checked;
-        cFocusCheckbox.style.opacity = fullPTZCheckbox.checked ? 1 : 0.5;
-
-        // Uncheck cFocusCheckbox only when FullPTZCheckbox is unchecked
-        if (!fullPTZCheckbox.checked) {
-            cFocusCheckbox.checked = false;
-            localStorage.setItem('cFocusCheckboxState', 'false'); // Update localStorage
-
-        }
-
-
-
-        // Call toggleCFocus function (optional) based on initial state
-        if (typeof toggleCFocus === 'function') {
-            toggleCFocus(isChecked);
-        }
-    });
-
+    setupCheckbox('zoomFocusHotkeyCheckbox', 'zoomFocusHotkeyCheckboxState');
+    setupCheckbox('showChatCheckbox', 'showChatCheckboxState');
 });
 
-var controllerDefaults = JSON.parse(localStorage.getItem('controllerDefaults'));
-var controllerSettings = JSON.parse(localStorage.getItem('controllerSettings'));
-
-if (!controllerSettings) {
-    var controllerSettings = {
-        'spamTimeout': controllerDefaults['spamTimeout'],
-        'stickThresholdSlow': controllerDefaults['stickThresholdSlow'],
-        'stickThresholdMedium': controllerDefaults['stickThresholdMedium'],
-        'stickThresholdFast': controllerDefaults['stickThresholdFast'],
-        'triggerThresholdSlow': controllerDefaults['triggerThresholdSlow'],
-        'triggerThresholdMedium': controllerDefaults['triggerThresholdMedium'],
-        'triggerThresholdFast': controllerDefaults['triggerThresholdFast'],
-        'movementSpeedSlow': controllerDefaults['movementSpeedSlow'],
-        'movementSpeedMedium': controllerDefaults['movementSpeedMedium'],
-        'movementSpeedFast': controllerDefaults['movementSpeedFast'],
-        'zoomSpeedSlow': controllerDefaults['zoomSpeedSlow'],
-        'zoomSpeedMedium': controllerDefaults['zoomSpeedMedium'],
-        'zoomSpeedFast': controllerDefaults['zoomSpeedFast'],
-        'focusSpeedSlow': controllerDefaults['focusSpeedSlow'],
-        'focusSpeedMedium': controllerDefaults['focusSpeedMedium'],
-        'focusSpeedFast': controllerDefaults['focusSpeedFast']
-    };
-    localStorage.setItem('controllerSettings', JSON.stringify(controllerSettings));
-}
-
-function editControllerField(fieldId) {
-    const fieldValue = document.getElementById(fieldId);
-    const currentValue = fieldValue.innerText.trim();
-
-    // Show a prompt dialog for editing the field
-    let newValue = prompt(`Enter new value for ${fieldId}:`, currentValue);
-
-    // Ensure the fieldValue is updated with the correct newValue
-    if (newValue && !isNaN(newValue)) {
-        fieldValue.innerText = newValue;
-        // Update the localStorage with the new value
-        controllerSettings[fieldId] = newValue;
-        localStorage.setItem('controllerSettings', JSON.stringify(controllerSettings));
-    } else {
-        fieldValue.innerText = controllerDefaults[fieldId];
-        // Reset the localStorage to use the default value
-        controllerSettings[fieldId] = controllerDefaults[fieldId];
-        localStorage.setItem('controllerSettings', JSON.stringify(controllerSettings));
-    }
-}
-
-function showControllerSettings() {
-    const activeMenuItem = document.querySelector('.menu-item.active');
-    if (activeMenuItem) {
-        activeMenuItem.classList.remove('active');
-    }
-
-    // Add 'active' class to Controller Settings menu item
-    document.getElementById('controllerSettingsLink').classList.add('active');
-
-    // Create the Controller Settings form HTML
-    const controllerSettingsForm = document.createElement('div');
-    controllerSettingsForm.id = 'controllerSettingsForm';
-    controllerSettingsForm.classList.add('settings-form');
-    controllerSettingsForm.style.display = 'block';
-
-    // This is such an annoying way to do this
-    controllerSettingsForm.innerHTML = `
-        <h2>Controller Settings</h2>
-        <table class="settings-table">
-            <thead>
-                <tr>
-                    <th>Variable</th>
-                    <th>Value</th>
-                    <th>Default</th>
-                    <th>Actions</th>
-                    <th>Description</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><label class="field-label">Spam Timeout</label></td>
-                    <td><p id="spamTimeout" class="field-value">${controllerSettings['spamTimeout']}</p></td>
-                    <td><p id="defaultSpamTimeout" class="field-value">${controllerDefaults['spamTimeout']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('spamTimeout')">Edit</button></td>
-                    <td><p>Time in seconds between commands to prevent spam bans</p></td>
-                </tr>
-                <tr><td colspan="100%" style="border-right: hidden; border-left: hidden;"></td></tr>
-                <tr>
-                    <td><label class="field-label">Stick Threshold Slow</label></td>
-                    <td><p id="stickThresholdSlow" class="field-value">${controllerSettings['stickThresholdSlow']}</p></td>
-                    <td><p id="defaultStickThresholdSlow" class="field-value">${controllerDefaults['stickThresholdSlow']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('stickThresholdSlow')">Edit</button></td>
-                    <td><p>[0-1] Joystick threshold to toggle the slow speed value</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Stick Threshold Medium</label></td>
-                    <td><p id="stickThresholdMedium" class="field-value">${controllerSettings['stickThresholdMedium']}</p></td>
-                    <td><p id="defaultStickThresholdMedium" class="field-value">${controllerDefaults['stickThresholdMedium']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('stickThresholdMedium')">Edit</button></td>
-                    <td><p>[0-1] Joystick threshold to toggle the medium speed value</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Stick Threshold Fast</label></td>
-                    <td><p id="stickThresholdFast" class="field-value">${controllerSettings['stickThresholdFast']}</p></td>
-                    <td><p id="defaultStickThresholdFast" class="field-value">${controllerDefaults['stickThresholdFast']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('stickThresholdFast')">Edit</button></td>
-                    <td><p>[0-1] Joystick threshold to toggle the fast speed value</p></td>
-                </tr>
-                <tr><td colspan="100%" style="border-right: hidden; border-left: hidden;"></td></tr>
-                <tr>
-                    <td><label class="field-label">Trigger Threshold Slow</label></td>
-                    <td><p id="triggerThresholdSlow" class="field-value">${controllerSettings['triggerThresholdSlow']}</p></td>
-                    <td><p id="defaultTriggerThresholdSlow" class="field-value">${controllerDefaults['triggerThresholdSlow']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('triggerThresholdSlow')">Edit</button></td>
-                    <td><p>[0-1] Trigger threshold to toggle the slow speed value</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Trigger Threshold Medium</label></td>
-                    <td><p id="triggerThresholdMedium" class="field-value">${controllerSettings['triggerThresholdMedium']}</p></td>
-                    <td><p id="defaultTriggerThresholdMedium" class="field-value">${controllerDefaults['triggerThresholdMedium']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('triggerThresholdMedium')">Edit</button></td>
-                    <td><p>[0-1] Trigger threshold to toggle the medium speed value</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Trigger Threshold Fast</label></td>
-                    <td><p id="triggerThresholdFast" class="field-value">${controllerSettings['triggerThresholdFast']}</p></td>
-                    <td><p id="defaultTriggerThresholdFast" class="field-value">${controllerDefaults['triggerThresholdFast']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('triggerThresholdFast')">Edit</button></td>
-                    <td><p>[0-1] Trigger threshold to toggle the fast speed value</p></td>
-                </tr>
-                <tr><td colspan="100%" style="border-right: hidden; border-left: hidden;"></td></tr>
-                <tr>
-                    <td><label class="field-label">Movement Speed Slow</label></td>
-                    <td><p id="movementSpeedSlow" class="field-value">${controllerSettings['movementSpeedSlow']}</p></td>
-                    <td><p id="defaultMovementSpeedSlow" class="field-value">${controllerDefaults['movementSpeedSlow']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('movementSpeedSlow')">Edit</button></td>
-                    <td><p>[1-100] Slow speed for pan/tilt</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Movement Speed Medium</label></td>
-                    <td><p id="movementSpeedMedium" class="field-value">${controllerSettings['movementSpeedMedium']}</p></td>
-                    <td><p id="defaultMovementSpeedMedium" class="field-value">${controllerDefaults['movementSpeedMedium']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('movementSpeedMedium')">Edit</button></td>
-                    <td><p>[1-100] Medium speed for pan/tilt</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Movement Speed Fast</label></td>
-                    <td><p id="movementSpeedFast" class="field-value">${controllerSettings['movementSpeedFast']}</p></td>
-                    <td><p id="defaultMovementSpeedFast" class="field-value">${controllerDefaults['movementSpeedFast']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('movementSpeedFast')">Edit</button></td>
-                    <td><p>[1-100] Fast speed for pan/tilt</p></td>
-                </tr>
-                <tr><td colspan="100%" style="border-right: hidden; border-left: hidden;"></td></tr>
-                <tr>
-                    <td><label class="field-label">Zoom Speed Slow</label></td>
-                    <td><p id="zoomSpeedSlow" class="field-value">${controllerSettings['zoomSpeedSlow']}</p></td>
-                    <td><p id="defaultZoomSpeedSlow" class="field-value">${controllerDefaults['zoomSpeedSlow']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('zoomSpeedSlow')">Edit</button></td>
-                    <td><p>[1-100] Slow speed for zoom</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Zoom Speed Medium</label></td>
-                    <td><p id="zoomSpeedMedium" class="field-value">${controllerSettings['zoomSpeedMedium']}</p></td>
-                    <td><p id="defaultZoomSpeedMedium" class="field-value">${controllerDefaults['zoomSpeedMedium']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('zoomSpeedMedium')">Edit</button></td>
-                    <td><p>[1-100] Medium speed for zoom</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Zoom Speed Fast</label></td>
-                    <td><p id="zoomSpeedFast" class="field-value">${controllerSettings['zoomSpeedFast']}</p></td>
-                    <td><p id="defaultZoomSpeedFast" class="field-value">${controllerDefaults['zoomSpeedFast']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('zoomSpeedFast')">Edit</button></td>
-                    <td><p>[1-100] Fast speed for zoom</p></td>
-                </tr>
-                <tr><td colspan="100%" style="border-right: hidden; border-left: hidden;"></td></tr>
-                <tr>
-                    <td><label class="field-label">Focus Speed Slow</label></td>
-                    <td><p id="focusSpeedSlow" class="field-value">${controllerSettings['focusSpeedSlow']}</p></td>
-                    <td><p id="defaultFocusSpeedSlow" class="field-value">${controllerDefaults['focusSpeedSlow']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('focusSpeedSlow')">Edit</button></td>
-                    <td><p>[1-100] Slow speed for focus</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Focus Speed Medium</label></td>
-                    <td><p id="focusSpeedMedium" class="field-value">${controllerSettings['focusSpeedMedium']}</p></td>
-                    <td><p id="defaultFocusSpeedMedium" class="field-value">${controllerDefaults['focusSpeedMedium']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('focusSpeedMedium')">Edit</button></td>
-                    <td><p>[1-100] Medium speed for focus</p></td>
-                </tr>
-                <tr>
-                    <td><label class="field-label">Focus Speed Fast</label></td>
-                    <td><p id="focusSpeedFast" class="field-value">${controllerSettings['focusSpeedFast']}</p></td>
-                    <td><p id="defaultFocusSpeedFast" class="field-value">${controllerDefaults['focusSpeedFast']}</p></td>
-                    <td><button class="edit-button" onclick="editControllerField('focusSpeedFast')">Edit</button></td>
-                    <td><p>[1-100] Fast speed for focus</p></td>
-                </tr>
-            </tbody>
-        </table>
-    `;
-
-    // Append the Controller Settings form to the mainContent container
-    const mainContentContainer = document.getElementById('mainContent');
-    mainContentContainer.innerHTML = '';
-    mainContentContainer.appendChild(controllerSettingsForm);
-}
 
 function populateCurrentCameras() {
     const currentCameraList = document.getElementById('currentCameraList');
@@ -707,7 +471,7 @@ function showCamera() {
 
 // Manage Camera presets table
 function showCameraDetails(cameraName) {
-    const isAdvSubEnabled = localStorage.getItem('advSubCheckboxState') === 'true';
+    const isCustomPresetsEnabled = localStorage.getItem('customPresetsCheckboxState') === 'true';
     const mainContent = document.getElementById('mainContent');
     mainContent.innerHTML = `
         <div id="cameraDetails">
@@ -747,7 +511,7 @@ function showCameraDetails(cameraName) {
         </div>
     `;
     fetchAndPopulatePresets(cameraName); // Call to fetch and populate regular presets
-    if (isAdvSubEnabled) {
+    if (isCustomPresetsEnabled) {
         fetchAndPopulateCustomPresets(cameraName); // Call to fetch and populate custom presets (only if checkbox is checked)
     }
 }
@@ -1339,19 +1103,19 @@ function displaySyncPresets(cameraName, fetchedPresets) {
 
             mainContent.appendChild(addPresetsButton);
 
-                        // Add "Select All" button
-                        const selectAllButton = document.createElement('button');
-                        selectAllButton.textContent = 'Select All';
-                        selectAllButton.classList.add('btn-select-all'); // Add the class to the button
-                        selectAllButton.addEventListener('click', () => {
-                            // Check all checkboxes
-                            const checkboxes = document.querySelectorAll('#newPresetTable input[type="checkbox"]');
-                            checkboxes.forEach(checkbox => {
-                                checkbox.checked = true;
-                            });
-                        });
-            
-                        mainContent.appendChild(selectAllButton);
+            // Add "Select All" button
+            const selectAllButton = document.createElement('button');
+            selectAllButton.textContent = 'Select All';
+            selectAllButton.classList.add('btn-select-all'); // Add the class to the button
+            selectAllButton.addEventListener('click', () => {
+                // Check all checkboxes
+                const checkboxes = document.querySelectorAll('#newPresetTable input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+            });
+
+            mainContent.appendChild(selectAllButton);
         })
         .catch(error => {
             console.error('Error fetching presets:', error);

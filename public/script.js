@@ -9,7 +9,6 @@ let clickAFOff = false;
 window.onload = function () {
     loadcheck();
     fetchCameraDataAndPopulateUI(); // Fetch camera data and populate UI
-    // Check if Full PTZ is enabled and hide / show element    
 };
 
 function loadcheck() {
@@ -21,12 +20,9 @@ function loadcheck() {
     } else {
         toggleDirectionPad('.preset-container');
     }
-    const savedCheckboxState = localStorage.getItem('fullPTZCheckboxState');
-    const isFullPTZEnabled = savedCheckboxState === 'true';
-    // toggleDirectionContainer(isFullPTZEnabled);
-    const savedSubCheckboxState = localStorage.getItem('advSubCheckboxState');
-    const isAdvSubEnabled = savedSubCheckboxState === 'true';
-    toggleDirectionContainer(isAdvSubEnabled);
+    const savedCustomPresetsCheckboxState = localStorage.getItem('customPresetsCheckboxState');
+    const isCustompresetsEnabled = savedCustomPresetsCheckboxState === 'true';
+    toggleDirectionContainer(isCustompresetsEnabled);
     // Check if MPV Button is enabled and hide / show
     const savedMPVCheckboxState = localStorage.getItem('MPVCheckboxState');
     const isMPVEnabled = savedMPVCheckboxState === 'true';
@@ -69,11 +65,6 @@ if (localStorage.getItem('swapHotkeyCheckboxState') === null) {
 if (localStorage.getItem('arrowKeyCheckboxState') === null) {
     // If not, initialize it with a default value of true
     localStorage.setItem('arrowKeyCheckboxState', 'true');
-}
-
-if (localStorage.getItem('fullPTZCheckboxState') === null) {
-    // If not, initialize it with a default value of true
-    localStorage.setItem('fullPTZCheckboxState', 'false');
 }
 
 if (localStorage.getItem('MPVCheckboxState') === null) {
@@ -587,9 +578,9 @@ document.addEventListener('DOMContentLoaded', function () {
         presetCards.forEach(card => {
             card.classList.remove('hidden');
         });
-        const savedCheckboxState = localStorage.getItem('advSubCheckboxState');
-        const isAdvSubEnabled = savedCheckboxState === 'true';
-        toggleDirectionContainer(isAdvSubEnabled);
+        const savedCheckboxState = localStorage.getItem('customPresetsCheckboxState');
+        const isCustomPresetsEnabled = savedCheckboxState === 'true';
+        toggleDirectionContainer(isCustomPresetsEnabled);
     };
 
     // Function to switch to list view
@@ -640,9 +631,9 @@ document.addEventListener('DOMContentLoaded', function () {
         presetCards.forEach(card => {
             card.classList.remove('hidden');
         });
-        const savedCheckboxState = localStorage.getItem('advSubCheckboxState');
-        const isAdvSubEnabled = savedCheckboxState === 'true';
-        toggleDirectionContainer(isAdvSubEnabled);
+        const savedCheckboxState = localStorage.getItem('customPresetsCheckboxState');
+        const isCustomPresetsEnabled = savedCheckboxState === 'true';
+        toggleDirectionContainer(isCustomPresetsEnabled);
     };
 
     const switchToVidView = () => {
@@ -3601,7 +3592,6 @@ function handleHotkeyswap(event) {
     sendCommand(command);
 }
 
-//'-', '=', '+', '[', ']'
 function handleHotkeyZoomFocus(event) {
     if (event.repeat) return;
 
@@ -3650,6 +3640,7 @@ function handleKeyDown(event) {
     // Check if the arrow key checkbox state is stored in local storage
     const savedArrowKeyCheckboxState = localStorage.getItem('arrowKeyCheckboxState');
     const savedSwapHotkeyCheckboxState = localStorage.getItem('swapHotkeyCheckboxState');
+    const savedZoomFocusHotkeyCheckboxState = localStorage.getItem('zoomFocusHotkeyCheckboxState');
     console.log(event);
 
     if (savedArrowKeyCheckboxState !== 'true') {
@@ -3699,7 +3690,7 @@ function handleKeyDown(event) {
 
     // Enable plus and minus for zoom and brackets for focus
     const zoomFocusKeys = ['-', '=', '+', '[', ']'];
-    if ((savedSwapHotkeyCheckboxState == 'true') && (zoomFocusKeys.includes(event.key))) {
+    if ((savedZoomFocusHotkeyCheckboxState == 'true') && (zoomFocusKeys.includes(event.key))) {
         handleHotkeyZoomFocus(event);
     }
 
@@ -4986,7 +4977,11 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const chatData = JSON.parse(event.data);
             const text = chatData.text;
-            if (!text.includes('Use this channel to control the !ptz cameras')) {
+
+            const savedCheckboxState = localStorage.getItem('showChatCheckboxState');
+            const isShowChatEnabled = savedCheckboxState === 'true';
+
+            if (isShowChatEnabled && !text.includes('Use this channel to control the !ptz cameras')) {
                 console.log(`\x1b[36m${text}\x1b[0m`);
             }
             const message = text.replace("Swapped ", "");
