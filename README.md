@@ -2,6 +2,7 @@
 
 This is a community-built, open source tool for controlling the Alveus Sanctuary cameras.
 The tool was originally created by Dansza and Wazix11.
+This system only works for Windows systems. 
 
 # Installation and Setup
 
@@ -25,10 +26,21 @@ The tool was originally created by Dansza and Wazix11.
 - Click the Settings cog next to "Alveus PTZ" and then "Twitch Settings".
   Enter your twitch name and OAuth key
 
-- Under "Interface Settings" tick "Enable Advanced Sub Controls"
-
 
 ## To Update:
 1. Close the ptz server.
 2. Run update.bat and follow the instructions in the Command Prompt.
 3. Restart the server.
+
+## Vid View Controls
+##### "click on" and "grid" must both be enabled for these shortcuts to work
+- **`middle mouse click` over a cam:** Select that cam
+- **`right click` over a cam:** Open zoom overlay
+- `esc`**:** Exit overlay
+- **`Shift + num[2-6]` or `Ctrl + num[2-6]`:** Swap the desired cam into slot 1
+- **`-` / `+` or `scrollwheel up/down`:** Adjust zoom by 30
+- **`[` / `]`:** Adjust focus by 50
+
+### If the selected cam is not correct when clicking on a slot with middle mouse button, run !scenecams (in "other" menu on left) and try again
+
+## If you have any questions, feel free to message @lpb_84 on Twitch
