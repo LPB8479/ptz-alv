@@ -4124,9 +4124,17 @@ async function sendVolumeControl() {
         // Open the dialog
         document.body.appendChild(dialog);
 
-        // Close the dialog when clicking outside of it
+        // Close the dialog when clicking outside of it or pressing esc
+        function closeVolumeDialog(event) {
+
+        }
         document.addEventListener("mousedown", function (event) {
             if (!dialog.contains(event.target) && document.body.contains(dialog)) {
+                dialog.remove();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && document.body.contains(dialog)) {
                 dialog.remove();
             }
         });
