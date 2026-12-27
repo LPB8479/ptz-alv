@@ -1,5 +1,3 @@
-// admin.js
-
 window.onload = function () {
     populateCurrentCameras();
 

@@ -947,16 +947,7 @@ function updateClickButtonLabel() {
     }
 }
 
-
-// Main event listener to handle clicks on the overlay
-function loadcanvas() {
-
-    const canvasOverlay = document.getElementById("canvasoverlay");
-    if (!canvasOverlay) {
-        console.error("Click-overlay element not found.");
-        return;
-    }
-
+function boxBoundaries() {
     // Get viewport dimensions to calculate scaling factors
     const iframe = document.getElementById("twitchIframe");
 
@@ -1045,6 +1036,20 @@ function loadcanvas() {
     boxBoundaries.forEach((box) => {
         console.log(`Box ID: ${box.id}, x: ${box.x}, y: ${box.y}, width: ${box.width}, height: ${box.height}`);
     });
+
+    return { boxBoundaries, viewportWidth, viewportHeight, effectiveWidth, effectiveHeight, horizontalOffset, verticalOffset };
+}
+
+// Main event listener to handle clicks on the overlay
+function loadcanvas() {
+
+    const canvasOverlay = document.getElementById("canvasoverlay");
+    if (!canvasOverlay) {
+        console.error("Click-overlay element not found.");
+        return;
+    }
+
+    const { boxBoundaries, viewportWidth, viewportHeight, effectiveWidth, effectiveHeight, horizontalOffset, verticalOffset } = boxBoundaries();
 
     // Initialize the Fabric.js canvas
     const canvas = new fabric.Canvas(canvasOverlay, {
@@ -1301,92 +1306,7 @@ function loadboxoutlines() {
     `;
     document.head.appendChild(styleElement);
 
-    // Get viewport dimensions to calculate scaling factors
-    const iframe = document.getElementById("twitchIframe");
-
-    const viewportWidth = iframe.clientWidth;
-    const viewportHeight = iframe.clientHeight;
-
-    console.log(`Viewport Width: ${viewportWidth}, Height: ${viewportHeight}`);
-
-    // Calculate expected 16:9 height and width
-    const expected16x9Height = (9 / 16) * viewportWidth;
-    const expected16x9Width = (16 / 9) * viewportHeight;
-
-    // Determine effective width and height considering black bars
-    let effectiveWidth;
-    let effectiveHeight;
-
-    if (expected16x9Height > viewportHeight) {
-        effectiveHeight = viewportHeight;
-        effectiveWidth = expected16x9Width;
-    } else {
-        effectiveWidth = viewportWidth;
-        effectiveHeight = expected16x9Height;
-    }
-
-    // Calculate horizontal and vertical offsets due to black bars
-    const horizontalOffset = (viewportWidth - effectiveWidth) / 2;
-    const verticalOffset = (viewportHeight - effectiveHeight) / 2;
-
-    console.log(`Horizontal Offset: ${horizontalOffset}, Vertical Offset: ${verticalOffset}`);
-
-    // Define scaling factors relative to 1080p
-    const widthScale = effectiveWidth / 1920;
-    const heightScale = effectiveHeight / 1080;
-
-    console.log(`Width Scale: ${widthScale}, Height Scale: ${heightScale}`);
-
-    // Define box boundaries with correct offsets and scaling
-    const boxBoundaries = [
-        {
-            id: 1,
-            x: horizontalOffset,
-            y: verticalOffset,
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 2,
-            x: horizontalOffset,
-            y: verticalOffset + (360 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 3,
-            x: horizontalOffset,
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 4,
-            x: horizontalOffset + (640 * widthScale),
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 5,
-            x: horizontalOffset + (1280 * widthScale),
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 6,
-            x: horizontalOffset + (640 * widthScale),
-            y: verticalOffset,
-            width: 1280 * widthScale,
-            height: 720 * heightScale,
-        },
-    ];
-
-    // Log box boundaries for troubleshooting
-    boxBoundaries.forEach((box) => {
-        console.log(`Box ID: ${box.id}, x: ${box.x}, y: ${box.y}, width: ${box.width}, height: ${box.height}`);
-    });
+    const { boxBoundaries } = boxBoundaries();
 
     boxOverlay.innerHTML = '';
 
@@ -1454,92 +1374,7 @@ function loadclickoverlay() {
         return;
     }
 
-    // Get viewport dimensions to calculate scaling factors
-    const iframe = document.getElementById("twitchIframe");
-
-    const viewportWidth = iframe.clientWidth;
-    const viewportHeight = iframe.clientHeight;
-
-    console.log(`Viewport Width: ${viewportWidth}, Height: ${viewportHeight}`);
-
-    // Calculate expected 16:9 height and width
-    const expected16x9Height = (9 / 16) * viewportWidth;
-    const expected16x9Width = (16 / 9) * viewportHeight;
-
-    // Determine effective width and height considering black bars
-    let effectiveWidth;
-    let effectiveHeight;
-
-    if (expected16x9Height > viewportHeight) {
-        effectiveHeight = viewportHeight;
-        effectiveWidth = expected16x9Width;
-    } else {
-        effectiveWidth = viewportWidth;
-        effectiveHeight = expected16x9Height;
-    }
-
-    // Calculate horizontal and vertical offsets due to black bars
-    const horizontalOffset = (viewportWidth - effectiveWidth) / 2;
-    const verticalOffset = (viewportHeight - effectiveHeight) / 2;
-
-    console.log(`Horizontal Offset: ${horizontalOffset}, Vertical Offset: ${verticalOffset}`);
-
-    // Define scaling factors relative to 1080p
-    const widthScale = effectiveWidth / 1920;
-    const heightScale = effectiveHeight / 1080;
-
-    console.log(`Width Scale: ${widthScale}, Height Scale: ${heightScale}`);
-
-    // Define box boundaries with correct offsets and scaling
-    const boxBoundaries = [
-        {
-            id: 1,
-            x: horizontalOffset,
-            y: verticalOffset,
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 2,
-            x: horizontalOffset,
-            y: verticalOffset + (360 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 3,
-            x: horizontalOffset,
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 4,
-            x: horizontalOffset + (640 * widthScale),
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 5,
-            x: horizontalOffset + (1280 * widthScale),
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 6,
-            x: horizontalOffset + (640 * widthScale),
-            y: verticalOffset,
-            width: 1280 * widthScale,
-            height: 720 * heightScale,
-        },
-    ];
-
-    // Log box boundaries for troubleshooting
-    boxBoundaries.forEach((box) => {
-        console.log(`Box ID: ${box.id}, x: ${box.x}, y: ${box.y}, width: ${box.width}, height: ${box.height}`);
-    });
+    const { boxBoundaries } = boxBoundaries();
 
     let holdTimer;
     const holdThreshold = 300; // Time in milliseconds to detect a "hold"
@@ -1602,7 +1437,7 @@ function loadclickoverlay() {
         // Handle scrollwheel clicks
         if (e.button === 1) {
             e.preventDefault();
-            swapSelectedCam(selectedCamera, getClickCam(e));
+            swapSelectedCam(getClickCam(e));
             return;
         }
 
@@ -1780,76 +1615,54 @@ function loadclickzoomoverlay() {
 
     const iframe = document.getElementById("twitchIframe");
 
-    const viewportWidth = iframe.clientWidth;
-    const viewportHeight = iframe.clientHeight;
-
-    const expected16x9Height = (9 / 16) * viewportWidth;
-    const expected16x9Width = (16 / 9) * viewportHeight;
-
-    let effectiveWidth, effectiveHeight;
-
-    if (expected16x9Height > viewportHeight) {
-        effectiveHeight = viewportHeight;
-        effectiveWidth = expected16x9Width;
-    } else {
-        effectiveWidth = viewportWidth;
-        effectiveHeight = expected16x9Height;
-    }
-
-    const horizontalOffset = (viewportWidth - effectiveWidth) / 2;
-    const verticalOffset = (viewportHeight - effectiveHeight) / 2;
-
-    const widthScale = effectiveWidth / 1920;
-    const heightScale = effectiveHeight / 1080;
-
-    const boxBoundaries = [
-        {
-            id: 1,
-            x: horizontalOffset,
-            y: verticalOffset,
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 2,
-            x: horizontalOffset,
-            y: verticalOffset + (360 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 3,
-            x: horizontalOffset,
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 4,
-            x: horizontalOffset + (640 * widthScale),
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 5,
-            x: horizontalOffset + (1280 * widthScale),
-            y: verticalOffset + (720 * heightScale),
-            width: 640 * widthScale,
-            height: 360 * heightScale,
-        },
-        {
-            id: 6,
-            x: horizontalOffset + (640 * widthScale),
-            y: verticalOffset,
-            width: 1280 * widthScale,
-            height: 720 * heightScale,
-        },
-    ];
+    const { boxBoundaries } = boxBoundaries();
 
     let holdTimer;
     const holdThreshold = 300; // Time in milliseconds to detect a "hold"
     let isHold = false;
+
+    function calculateClick() {
+        const rawClickX = e.clientX;
+        const rawClickY = e.clientY;
+
+        const iframeRect = iframe.getBoundingClientRect();
+        const relativeX = rawClickX - iframeRect.left;
+        const relativeY = rawClickY - iframeRect.top;
+
+        const contentWidth = 1920;
+        const contentHeight = 1080;
+        const contentAspectRatio = contentWidth / contentHeight;
+
+        let effectiveWidth, effectiveHeight;
+
+        if (iframeRect.width / iframeRect.height > contentAspectRatio) {
+            effectiveHeight = iframeRect.height;
+            effectiveWidth = effectiveHeight * contentAspectRatio;
+        } else {
+            effectiveWidth = iframeRect.width;
+            effectiveHeight = effectiveWidth / contentAspectRatio;
+        }
+
+        const horizontalOffset = (iframeRect.width - effectiveWidth) / 2;
+        const verticalOffset = (iframeRect.height - effectiveHeight) / 2;
+
+        const scaledX = (relativeX - horizontalOffset) / effectiveWidth * contentWidth;
+        const scaledY = (relativeY - verticalOffset) / effectiveHeight * contentHeight;
+
+        let isWithinBox = false;
+        for (const box of boxBoundaries) {
+            if (
+                relativeX >= box.x &&
+                relativeX <= box.x + box.width &&
+                relativeY >= box.y &&
+                relativeY <= box.y + box.height
+            ) {
+                isWithinBox = true;
+                break;
+            }
+        }
+        return { scaledX, scaledY, isWithinBox };
+    }
 
     clickOverlay.addEventListener('mousedown', (e) => {
         if (e.button === 2) {
@@ -1859,45 +1672,7 @@ function loadclickzoomoverlay() {
         holdTimer = setTimeout(() => {
             isHold = true;
 
-            const rawClickX = e.clientX;
-            const rawClickY = e.clientY;
-
-            const iframeRect = iframe.getBoundingClientRect();
-            const relativeX = rawClickX - iframeRect.left;
-            const relativeY = rawClickY - iframeRect.top;
-
-            const contentWidth = 1920;
-            const contentHeight = 1080;
-            const contentAspectRatio = contentWidth / contentHeight;
-
-            let effectiveWidth, effectiveHeight;
-
-            if (iframeRect.width / iframeRect.height > contentAspectRatio) {
-                effectiveHeight = iframeRect.height;
-                effectiveWidth = effectiveHeight * contentAspectRatio;
-            } else {
-                effectiveWidth = iframeRect.width;
-                effectiveHeight = effectiveWidth / contentAspectRatio;
-            }
-
-            const horizontalOffset = (iframeRect.width - effectiveWidth) / 2;
-            const verticalOffset = (iframeRect.height - effectiveHeight) / 2;
-
-            const scaledX = (relativeX - horizontalOffset) / effectiveWidth * contentWidth;
-            const scaledY = (relativeY - verticalOffset) / effectiveHeight * contentHeight;
-
-            let isWithinBox = false;
-            for (const box of boxBoundaries) {
-                if (
-                    relativeX >= box.x &&
-                    relativeX <= box.x + box.width &&
-                    relativeY >= box.y &&
-                    relativeY <= box.y + box.height
-                ) {
-                    isWithinBox = true;
-                    break;
-                }
-            }
+            const { scaledX, scaledY, isWithinBox } = calculateClick();
 
             if (isWithinBox) {
                 sendclickCommand(scaledX, scaledY);
@@ -1920,45 +1695,7 @@ function loadclickzoomoverlay() {
 
         if (!isHold) {
             // Normal click action
-            const rawClickX = e.clientX;
-            const rawClickY = e.clientY;
-
-            const iframeRect = iframe.getBoundingClientRect();
-            const relativeX = rawClickX - iframeRect.left;
-            const relativeY = rawClickY - iframeRect.top;
-
-            const contentWidth = 1920;
-            const contentHeight = 1080;
-            const contentAspectRatio = contentWidth / contentHeight;
-
-            let effectiveWidth, effectiveHeight;
-
-            if (iframeRect.width / iframeRect.height > contentAspectRatio) {
-                effectiveHeight = iframeRect.height;
-                effectiveWidth = effectiveHeight * contentAspectRatio;
-            } else {
-                effectiveWidth = iframeRect.width;
-                effectiveHeight = effectiveWidth / contentAspectRatio;
-            }
-
-            const horizontalOffset = (iframeRect.width - effectiveWidth) / 2;
-            const verticalOffset = (iframeRect.height - effectiveHeight) / 2;
-
-            const scaledX = (relativeX - horizontalOffset) / effectiveWidth * contentWidth;
-            const scaledY = (relativeY - verticalOffset) / effectiveHeight * contentHeight;
-
-            let isWithinBox = false;
-            for (const box of boxBoundaries) {
-                if (
-                    relativeX >= box.x &&
-                    relativeX <= box.x + box.width &&
-                    relativeY >= box.y &&
-                    relativeY <= box.y + box.height
-                ) {
-                    isWithinBox = true;
-                    break;
-                }
-            }
+            const { scaledX, scaledY, isWithinBox } = calculateClick();
 
             if (isWithinBox) {
                 sendclickCommand(scaledX, scaledY);
@@ -4898,7 +4635,7 @@ function findCamera(name) {
     );
 }
 
-async function swapSelectedCam(cam1, cam2) {
+async function swapSelectedCam(cam1, cam2 = selectedCamera) {
     const cameraButtons = document.querySelectorAll('.camera-button');
 
     const capsCam1 = await capsCamName(cam1);
