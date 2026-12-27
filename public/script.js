@@ -947,7 +947,7 @@ function updateClickButtonLabel() {
     }
 }
 
-function boxBoundaries() {
+function getBoxBoundaries() {
     // Get viewport dimensions to calculate scaling factors
     const iframe = document.getElementById("twitchIframe");
 
@@ -1049,7 +1049,7 @@ function loadcanvas() {
         return;
     }
 
-    const { boxBoundaries, viewportWidth, viewportHeight, effectiveWidth, effectiveHeight, horizontalOffset, verticalOffset } = boxBoundaries();
+    const { boxBoundaries, viewportWidth, viewportHeight, effectiveWidth, effectiveHeight, horizontalOffset, verticalOffset } = getBoxBoundaries();
 
     // Initialize the Fabric.js canvas
     const canvas = new fabric.Canvas(canvasOverlay, {
@@ -1306,7 +1306,7 @@ function loadboxoutlines() {
     `;
     document.head.appendChild(styleElement);
 
-    const { boxBoundaries } = boxBoundaries();
+    const { boxBoundaries } = getBoxBoundaries();
 
     boxOverlay.innerHTML = '';
 
@@ -1374,7 +1374,7 @@ function loadclickoverlay() {
         return;
     }
 
-    const { boxBoundaries } = boxBoundaries();
+    const { boxBoundaries } = getBoxBoundaries();
 
     let holdTimer;
     const holdThreshold = 300; // Time in milliseconds to detect a "hold"
@@ -1579,6 +1579,7 @@ function loadclickoverlay() {
     }
 
     function getClickCam(e) {
+        const iframe = document.getElementById("twitchIframe");
         const vidContainerClass = document.getElementById('video-container').classList
         const checkPlayerZoom = (vidContainerClass.length == 0)
         const iframeRect = iframe.getBoundingClientRect();
@@ -1615,7 +1616,7 @@ function loadclickzoomoverlay() {
 
     const iframe = document.getElementById("twitchIframe");
 
-    const { boxBoundaries } = boxBoundaries();
+    const { boxBoundaries } = getBoxBoundaries();
 
     let holdTimer;
     const holdThreshold = 300; // Time in milliseconds to detect a "hold"
