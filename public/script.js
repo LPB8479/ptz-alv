@@ -1473,6 +1473,8 @@ function loadclickoverlay() {
                 const videoContainer = document.getElementById('video-container');
                 const scale = getActiveCamScale(videoContainer);
 
+                const iframe = document.getElementById("twitchIframe");
+
                 const iframeRect = iframe.getBoundingClientRect();
                 const iframeWidth = iframeRect.width;
                 const iframeHeight = iframeRect.height;
