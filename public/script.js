@@ -1539,13 +1539,14 @@ function loadclickoverlay() {
 
     // Scrollwheel for zoom
     clickOverlay.addEventListener('wheel', (e) => {
+        const zoomIncrementValue = parseInt(localStorage.getItem('zoomIncrementValue'));
         e.preventDefault();
         if (getClickCam(e) == null) return;
         let command = `!ptzzoom ${getClickCam(e)} `;
         if (event.deltaY < 0) {
-            command += "130"
+            command += (100 + zoomIncrementValue);
         } else if (event.deltaY > 0) {
-            command += "70"
+            command += (100 - zoomIncrementValue);
         }
         command += checkNFC();
         throttledSendCommand(command);
@@ -3333,20 +3334,23 @@ function handleHotkeyswap(event) {
 function handleHotkeyZoomFocus(event) {
     if (event.repeat) return;
 
+    const zoomIncrementValue = parseInt(localStorage.getItem('zoomIncrementValue'));
+    const focusIncrementValue = localStorage.getItem('focusIncrementValue');
+
     let command = '';
     switch (event.key) {
         case '-':
-            command = `!ptzzoom ${selectedCamera.toLowerCase()} 70${checkNFC()}`;
+            command = `!ptzzoom ${selectedCamera.toLowerCase()} ${100 - zoomIncrementValue}${checkNFC()}`;
             break;
         case '=':
         case '+':
-            command = `!ptzzoom ${selectedCamera.toLowerCase()} 130${checkNFC()}`;
+            command = `!ptzzoom ${selectedCamera.toLowerCase()} ${100 + zoomIncrementValue}${checkNFC()}`;
             break;
         case '[':
-            command = `!ptzfocus ${selectedCamera.toLowerCase()} -50`;
+            command = `!ptzfocus ${selectedCamera.toLowerCase()} -${focusIncrementValue}`;
             break;
         case ']':
-            command = `!ptzfocus ${selectedCamera.toLowerCase()} 50`;
+            command = `!ptzfocus ${selectedCamera.toLowerCase()} ${focusIncrementValue}`;
             break;
     }
 
