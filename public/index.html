@@ -113,7 +113,7 @@
                 </div>
 
                 <!-- Direction buttons -->
-                <div class="direction-container" id="directionpadContainer" style="display: none;">
+                <!-- <div class="direction-container" id="directionpadContainer" style="display: none;">
                     <h2 class="direction-heading" style="cursor: pointer;"
                         onclick="toggleDirectionPad('.direction-pad-outer')">- Direction -</h2>
                     <div class="direction-pad-outer">
@@ -185,7 +185,7 @@
                         </div>
 
                     </div>
-                </div>
+                </div> -->
 
                 <!-- Zoom input buttons -->
                 <div class="direction-container" id="zoomContainer">
@@ -226,30 +226,7 @@
                                 </div>
                                 <button class="send-button-zoom" onclick="sendZoomR()" onmousedown="animateButton(this)">Send</button>
                             </div>
-
-                            <div class="zoom-menu hidden">
-                                <div class="zoom-slider-wrapper">
-                                    <input type="range" min="-100" max="100" value="0" step="5" class="slider" id="zoomSlider">
-                                    <input type="text" id="zoomInput" class="zoominput" placeholder="Zoom" min="1" max="100">
-                                </div>
-                                <button class="send-button-zoom" onclick="sendZoom()" onmousedown="animateButton(this)">Send</button>
-                            </div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- PTZ input buttons -->
-                <div class="direction-container" id="ptzContainer" style="display: none;">
-                    <h2 class="direction-heading" style="cursor: pointer;"
-                        onclick="toggleDirectionPad('.ptz-container')">- PTZ -</h2>
-                    <div class="ptz-container">
-                        <div class="ptz-input-wrapper">
-                            <input type="text" id="panInput" class="ptz-input" placeholder="Pan">
-                            <input type="text" id="tiltInput" class="ptz-input" placeholder="Tilt">
-                            <input type="text" id="zoomPTZInput" class="ptz-input" placeholder="Zoom">
-                        </div>
-                        <button class="send-button" onclick="sendPanTiltZoom()"
-                                onmousedown="animateButton(this)">Send</button>
                     </div>
                 </div>
 
@@ -259,7 +236,6 @@
                         onclick="toggleDirectionPad('.focus-container')">- Focus -</h2>
                     <div class="focus-container">
                         <div class="focus-wrapper">
-                            <button class="cfocus-button icon-button" onclick="enableCFocus(this)" style="display: none;"></button>
                             <button class="autofocus-button icon-button" onclick="sendAutoFocusCommand('on')" title="!ptzautofocus [camera] on"></button>
                             <input type="text" id="focus" class="focus-input" placeholder="Focus">
                         </div>
@@ -267,19 +243,6 @@
                                 onmousedown="animateButton(this)">Focus</button>
                     </div>
 
-                </div>
-
-                <!-- IR buttons -->
-                <div class="direction-container" id="irContainer" style="display: none;">
-                    <h2 class="direction-heading" style="cursor: pointer;"
-                        onclick="toggleDirectionPad('.ir-container')">- IR -</h2>
-                    <div class="ir-container">
-                        <div class="ir-wrapper">
-                            <button class="ir-auto-button" onclick="sendIRcommand('auto')">Auto</button>
-                            <button class="ir-on-button" onclick="sendIRcommand('on')">On</button>
-                            <button class="ir-off-button" onclick="sendIRcommand('off')">Off</button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Other buttons -->
@@ -293,7 +256,6 @@
                             <button class="reset-button icon-button" onclick="sendReset()" title="!resetcam"></button>
                             <button class="resetstream-button icon-button" onclick="sendResetStream()" title="!resetlivecams"></button>
                             <button class="volume-button icon-button" onclick="sendVolumeControl()" title="!getvolume all"></button>
-                            <button class="mpv-button icon-button" onclick="enableSpin(this)" style="display: none;"></button>
                             <button class="wolftext-button icon-button" onclick="sendWolftext()" title="Toggle !wolftext"></button>
                         </div>
                     </div>

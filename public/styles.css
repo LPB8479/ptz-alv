@@ -318,11 +318,9 @@ body {
 .zoom-dropdown.collapsed,
 .direction-pad.collapsed,
 .pantilt-pad.collapsed,
-.ptz-container.collapsed,
 .zoom-container.collapsed,
 .swap-container.collapsed,
 .focus-container.collapsed,
-.ir-container.collapsed,
 .other-container.collapsed,
 .direction-pad-outer.collapsed {
     display: none;
@@ -1081,64 +1079,8 @@ body {
     }
 }
 
-.ptz-input-wrapper {
-    display: flex;
-}
-
-.ptz-container {
-    display: flex;
-    flex-direction: column; /* Arrange elements in a column */
-    align-items: flex-start; /* Align items to the start */
-    margin-top: 7px;
-    margin-left: 19px;
-}
-
 .zoom-menu-outer.collapsed {
     display: none;
-}
-
-.ptz-input {
-    width: 48px; /* Set the width to match the direction-pad buttons */
-    height: 50px; /* Set the height to match the direction-pad buttons */
-    background-color: var(--button-bkgd-color); /* Set the background color */
-    color: white; /* Set the text color */
-    border: none; /* Remove the border */
-    font-size: 12px; /* Set font size */
-    margin-right: 8px; /* Adjust spacing between input boxes */
-    text-align: center; /* Center the text horizontally */
-    caret-color: white; /* Change the cursor color */
-    border-radius: 5px;
-    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.45) inset;
-
-}
-
-.ptz-input:focus {
-    outline: 2px solid white; /* Change the outline color for focus */
-    outline-offset: 2px; /* Adjust the outline offset if needed */
-}
-
-
-.ptz-input:last-child {
-    margin-right: 0; /* Remove margin from the last input box */
-}
-
-
-.send-button {
-    width: 172px;
-    height: 30px;
-    margin-top: 10px; /* Add space between input boxes and send button */
-    padding: 6px 18px; /* Adjust padding */
-    border: none;
-    border-radius: 5px;
-    background-color: var(--button-hover-color);
-    color: #ffffff;
-    cursor: pointer;
-    font-size: 16px;
-    box-shadow: rgba(0, 0, 0, 0.17) 0px -23px 25px 0px inset, rgba(0, 0, 0, 0.15) 0px -36px 30px 0px inset, rgba(0, 0, 0, 0.1) 0px -79px 40px 0px inset, rgba(0, 0, 0, 0.06) 0px 2px 1px, rgba(0, 0, 0, 0.09) 0px 4px 2px, rgba(0, 0, 0, 0.09) 0px 8px 4px, rgba(0, 0, 0, 0.09) 0px 16px 8px, rgba(0, 0, 0, 0.09) 0px 32px 16px;
-}
-
-.send-button:hover {
-    background-color: #1e88e5; /* Highlight color on hover */
 }
 
 .send-button-zoom {
@@ -1287,8 +1229,7 @@ body {
 
 .swap-container,
 .focus-container,
-.other-container,
-.ir-container {
+.other-container {
     display: flex;
     flex-direction: column; /* Arrange elements in a column */
     align-items: flex-start; /* Align items to the start */
@@ -1350,8 +1291,7 @@ body {
     display: flex;
 }
 
-.other-wrapper,
-.ir-wrapper {
+.other-wrapper {
     display: grid;
     grid-template-columns: repeat(3, 50px);
     grid-gap: 10px;
@@ -1413,19 +1353,8 @@ body {
     box-shadow: rgba(0, 0, 0, 0.17) 0px -23px 25px 0px inset, rgba(0, 0, 0, 0.15) 0px -36px 30px 0px inset, rgba(0, 0, 0, 0.1) 0px -79px 40px 0px inset, rgba(0, 0, 0, 0.06) 0px 2px 1px, rgba(0, 0, 0, 0.09) 0px 4px 2px, rgba(0, 0, 0, 0.09) 0px 8px 4px, rgba(0, 0, 0, 0.09) 0px 16px 8px, rgba(0, 0, 0, 0.09) 0px 32px 16px;
 }
 
-.icon-button:hover,
-.ir-auto-button:hover,
-.ir-on-button:hover,
-.ir-off-button:hover {
+.icon-button:hover {
     background-color: #1e88e5; /* Highlight color on hover */
-}
-
-.icon-button {
-    background-image: url('/img/cfocus.webp');
-}
-
-.cfocus-button.highlighted { /* Add your highlighted styles here */
-    background-color: #40c015; /* Highlight color on hover */
 }
 
 .autofocus-button {
@@ -1452,43 +1381,8 @@ body {
     background-image: url('/img/volume.svg');
 }
 
-.mpv-button {
-    margin-left: 10px; /* Adjust the margin to increase or decrease the space between buttons */
-    background-image: url('/img/click_icon.png');
-}
-
 .reset-button {
     background-image: url('/img/reset.png');
-}
-
-.ir-auto-button,
-.ir-on-button,
-.ir-off-button {
-    width: 50px;
-    height: 50px;
-    background-color: var(--button-bkgd-color);
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 20px;
-    text-align: center; /* Center the text horizontally */
-    background-size: 100% 100%; /* Stretch the image to fill the button */
-    background-repeat: no-repeat; /* Ensure the background image does not repeat */
-    box-shadow: rgba(0, 0, 0, 0.17) 0px -23px 25px 0px inset, rgba(0, 0, 0, 0.15) 0px -36px 30px 0px inset, rgba(0, 0, 0, 0.1) 0px -79px 40px 0px inset, rgba(0, 0, 0, 0.06) 0px 2px 1px, rgba(0, 0, 0, 0.09) 0px 4px 2px, rgba(0, 0, 0, 0.09) 0px 8px 4px, rgba(0, 0, 0, 0.09) 0px 16px 8px, rgba(0, 0, 0, 0.09) 0px 32px 16px;
-    letter-spacing: 0.5px;
-
-}
-
-.ir-on-button,
-.ir-off-button {
-    margin-left: 10px; /* Adjust the margin to increase or decrease the space between buttons */
-}
-
-.ir-auto-button:hover,
-.ir-on-button:hover,
-.ir-off-button:hover {
-    background-color: var(--button-hover-color); /* Highlight color on hover */
 }
 
 .info-button {
@@ -1513,14 +1407,6 @@ body {
 
 .direction-heading {
     margin-right: 10px; /* Adjust as needed */
-}
-
-/* Adjust slider size and position */
-.slider {
-    width: 150px; /* Adjust width as needed */
-    margin-top: 10px; /* Adjust margin top as needed */
-    margin-bottom: 10px; /* Adjust margin bottom as needed */
-    margin-left: 25px;
 }
 
 .hidden {
@@ -1618,46 +1504,6 @@ body {
     margin-left: 8px;
 }
 
-.slider-container {
-    display: flex;
-    align-items: center; /* Align items vertically */
-}
-
-/* Base styles for the slider */
-.slider {
-    margin-top: 12px;
-    width: 110px; /* Adjust width as needed */
-    -webkit-appearance: none; /* Remove default styles (webkit) */
-    appearance: none; /* Remove default styles */
-    height: 10px; /* Set height of the slider */
-    background: #ccc; /* Color of the slider track */
-
-    /* Styles for Mozilla Firefox */
-    --thumb-color: var(--button-hover-color); /* Color of the slider thumb */
-}
-
-/* Slider thumb style */
-.slider::-webkit-slider-thumb {
-    -webkit-appearance: none; /* Remove default styles (webkit) */
-    appearance: none; /* Remove default styles */
-    width: 18px; /* Width of the slider thumb */
-    height: 18px; /* Height of the slider thumb */
-    background: var(--thumb-color); /* Color of the slider thumb */
-    border-radius: 50%; /* Rounded corners */
-    cursor: pointer; /* Cursor style */
-}
-
-/* Slider thumb style for Mozilla Firefox */
-.slider::-moz-range-thumb {
-    width: 18px; /* Width of the slider thumb */
-    height: 18px; /* Height of the slider thumb */
-    background: var(--thumb-color); /* Color of the slider thumb */
-    border: none; /* Remove border */
-    border-radius: 50%; /* Rounded corners */
-    cursor: pointer; /* Cursor style */
-}
-
-
 .zoominput {
     width: 55px; /* Set the width to match the direction-pad buttons */
     height: 30px; /* Set the height to match the direction-pad buttons */
@@ -1676,12 +1522,6 @@ body {
 .zoominput:focus {
     outline: 1px solid white; /* Customize the focus outline */
     outline-offset: 0px; /* Optional: add space between the outline and element */
-}
-
-.zoom-slider-wrapper {
-    display: flex;
-    margin-left: -45px;
-    margin-bottom: 5px;
 }
 
 .zoom-dropdown-wrapper {
