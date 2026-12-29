@@ -285,7 +285,7 @@ async function fetchTwitchURL() {
         })
         .then(data => {
             // Update the global variable with the fetched URL
-            twitchURL = data.twitch.url || 'https://player.twitch.tv/?channel=alveussanctuary&parent=localhost';
+            twitchURL = data.twitch.url || 'https://player.twitch.tv/?channel=alveus&parent=localhost';
             localStorage.setItem('twitchURL', twitchURL);
 
             llURL = data.twitch.llurl || 'Not Available';

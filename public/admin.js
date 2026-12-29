@@ -47,7 +47,7 @@ function editField(fieldId) {
 
     // Handle empty value for specific field
     if (fieldId === 'twitchURL' && (newValue === '' || newValue === null)) {
-        newValue = 'https://player.twitch.tv/?channel=alveussanctuary&parent=localhost'; // Default value
+        newValue = 'https://player.twitch.tv/?channel=alveus&parent=localhost'; // Default value
     }
     if (fieldId === 'llURL' && (newValue === '' || newValue === null)) {
         newValue = 'Not Available'; // Default value

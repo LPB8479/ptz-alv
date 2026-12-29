@@ -812,7 +812,7 @@ function listenForMessages(cameraName) {
     return new Promise((resolve, reject) => {
         let messageReceived = false;
         let accumulatedMessage = '';
-        const presetUser = 'alveussanctuary';
+        const presetUser = 'Alveus';
         let lastMessageTime = Date.now();
 
         console.log('Starting to listen for messages...');
