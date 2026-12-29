@@ -789,6 +789,10 @@ document.addEventListener('DOMContentLoaded', function () {
     gridIcon.addEventListener('click', switchToGridView);
     listIcon.addEventListener('click', switchToListView);
     vidIcon.addEventListener('click', switchToVidView);
+
+    // Set zoom and focus ui texts to saved values
+    updateZFUI('zoom');
+    updateZFUI('focus');
 });
 
 document.addEventListener('DOMContentLoaded', function () {
