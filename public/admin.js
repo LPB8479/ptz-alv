@@ -47,7 +47,7 @@ function editField(fieldId) {
 
     // Handle empty value for specific field
     if (fieldId === 'twitchURL' && (newValue === '' || newValue === null)) {
-        newValue = 'https://player.twitch.tv/?channel=alveussanctuary&parent=localhost'; // Default value
+        newValue = 'https://player.twitch.tv/?channel=alveus&parent=localhost'; // Default value
     }
     if (fieldId === 'llURL' && (newValue === '' || newValue === null)) {
         newValue = 'Not Available'; // Default value
@@ -184,7 +184,7 @@ function showInterfaceSettings() {
             <tr>
                 <td><label class="field-label">Enable Hotkeys</label></td>
                 <td>
-                    <input type="checkbox" class="edit-checkbox" id="arrowKeyCheckbox" checked>
+                    <input type="checkbox" class="edit-checkbox" id="hoteyCheckbox" checked>
                 </td>
             </tr>
             <tr>
@@ -197,18 +197,6 @@ function showInterfaceSettings() {
                 <td><label class="field-label">Enable Zoom and Focus hotkeys</label></td>
                 <td>
                     <input type="checkbox" class="edit-checkbox" id="zoomFocusHotkeyCheckbox" checked>
-                </td>
-            </tr>
-            <tr>
-                <td><label class="field-sub-label">Zoom increment:</label></td>
-                <td>
-                    <input type="number" class="edit-number" id="zoomIncrementInput" min="10" value="30">
-                </td>
-            </tr>
-            <tr>
-                <td><label class="field-sub-label">Focus increment:</label></td>
-                <td>
-                    <input type="number" class="edit-number" id="focusIncrementInput" min="10" value="50">
                 </td>
             </tr>
             <tr>
@@ -256,21 +244,10 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
             // Save checkbox state to localStorage when clicked
             checkbox.addEventListener('change', saveCheckboxState);
 
-            // Enable/Disable child checkboxes and rows if applicable
-            function syncZoomFocusRows(zfHotkeyCheckbox, arrowKeyChecked = true) {
-                const zoomRow = document.querySelector('.settings-table tr:has(#zoomIncrementInput)');
-                const focusRow = document.querySelector('.settings-table tr:has(#focusIncrementInput)');
-                if (arrowKeyChecked && zfHotkeyCheckbox.checked) {
-                    zoomRow.style.display = 'table-row';
-                    focusRow.style.display = 'table-row';
-                } else {
-                    zoomRow.style.display = 'none';
-                    focusRow.style.display = 'none';
-                }
-            }
+            // Enable/Disable child checkboxes if applicable
 
             function syncCheckboxState(checkboxId, checkbox) {
-                if (checkboxId === 'arrowKeyCheckbox') {
+                if (checkboxId === 'hotkeyCheckbox') {
                     const swapHotkeyCheckbox = document.getElementById('swapHotkeyCheckbox');
                     const zfHotkeyCheckbox = document.getElementById('zoomFocusHotkeyCheckbox');
 
@@ -289,15 +266,10 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
                     }
 
                     syncZoomFocusRows(zfHotkeyCheckbox, checkbox.checked);
-                } else if (checkboxId === 'zoomFocusHotkeyCheckbox') {
-                    const zfHotkeyCheckbox = document.getElementById('zoomFocusHotkeyCheckbox');
-                    const arrowKeyCheckbox = document.getElementById('arrowKeyCheckbox');
-                    const arrowKeyChecked = arrowKeyCheckbox ? arrowKeyCheckbox.checked : !zfHotkeyCheckbox.disabled;
-                    syncZoomFocusRows(zfHotkeyCheckbox, arrowKeyChecked);
                 }
             }
 
-            if (checkboxId === 'arrowKeyCheckbox') {
+            if (checkboxId === 'hotkeyCheckbox') {
                 syncCheckboxState(checkboxId, checkbox);
                 checkbox.addEventListener('change', () => syncCheckboxState(checkboxId, checkbox));
             } else if (checkboxId === 'zoomFocusHotkeyCheckbox') {
@@ -310,36 +282,14 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
         }
     };
 
-    const setupNumInput = (inputId, storageKey, onChangeCallback) => {
-        const input = document.getElementById(inputId);
-        if (input) {
-            const saveInputValue = () => {
-                localStorage.setItem(storageKey, input.value);
-                if (onChangeCallback) onChangeCallback(input.value);
-            }
-
-            const savedInputValue = localStorage.getItem(storageKey);
-            if (savedInputValue !== null) {
-                input.value = savedInputValue;
-                if (onChangeCallback) onChangeCallback(input.value);
-            }
-
-            input.addEventListener('change', saveInputValue);
-        } else {
-            console.error(`${checkboxId} element not found.`);
-        }
-    }
-
     // Set up the checkboxes
     setupCheckbox('thumbnailCheckbox', 'thumbnailVisibility');
     setupCheckbox('CamerathumbnailCheckbox', 'CamerathumbnailVisibility');
-    setupCheckbox('arrowKeyCheckbox', 'arrowKeyCheckboxState');
+    setupCheckbox('hotkeyCheckbox', 'hotkeyCheckboxState');
     setupCheckbox('customPresetsCheckbox', 'customPresetsCheckboxState');
     setupCheckbox('swapHotkeyCheckbox', 'swapHotkeyCheckboxState');
     setupCheckbox('zoomFocusHotkeyCheckbox', 'zoomFocusHotkeyCheckboxState');
     setupCheckbox('showChatCheckbox', 'showChatCheckboxState');
-    setupNumInput('zoomIncrementInput', 'zoomIncrementValue');
-    setupNumInput('focusIncrementInput', 'focusIncrementValue');
 });
 
 

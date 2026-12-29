@@ -38,8 +38,8 @@ This system only works for Windows systems.
 - **`right click` over a cam:** Open zoom overlay
 - `esc`**:** Exit overlay
 - **`Shift + num[2-6]` or `Ctrl + num[2-6]`:** Swap the desired cam into slot 1
-- **`-` / `+` or `scrollwheel up/down`:** Adjust zoom by 30
-- **`[` / `]`:** Adjust focus by 50
+- **`-` / `+` or `scrollwheel up/down`:** Adjust zoom
+- **`[` / `]` or `,` / `.`:** Adjust focus
 
 #### If the selected cam is not correct when clicking on a slot with middle mouse button, run !scenecams (in "other" menu on left) and try again
 

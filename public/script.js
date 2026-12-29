@@ -23,14 +23,6 @@ function loadcheck() {
     const savedCustomPresetsCheckboxState = localStorage.getItem('customPresetsCheckboxState');
     const isCustompresetsEnabled = savedCustomPresetsCheckboxState === 'true';
     toggleDirectionContainer(isCustompresetsEnabled);
-    // Check if MPV Button is enabled and hide / show
-    const savedMPVCheckboxState = localStorage.getItem('MPVCheckboxState');
-    const isMPVEnabled = savedMPVCheckboxState === 'true';
-    toggleMPV(isMPVEnabled);
-    // Check if cFocus Button is enabled and hide / show
-    const savedCFocusCheckboxState = localStorage.getItem('cFocusCheckboxState');
-    const isCFocusEnabled = savedCFocusCheckboxState === 'true';
-    toggleCFocus(isCFocusEnabled);
 }
 
 // Load and set collapsed state of boxes on page load
@@ -62,9 +54,9 @@ if (localStorage.getItem('swapHotkeyCheckboxState') === null) {
     localStorage.setItem('swapHotkeyCheckboxState', 'false');
 }
 
-if (localStorage.getItem('arrowKeyCheckboxState') === null) {
+if (localStorage.getItem('hotkeyCheckboxState') === null) {
     // If not, initialize it with a default value of true
-    localStorage.setItem('arrowKeyCheckboxState', 'true');
+    localStorage.setItem('hotkeyCheckboxState', 'true');
 }
 
 if (localStorage.getItem('MPVCheckboxState') === null) {
@@ -121,26 +113,6 @@ const resetInlineStyles = (element) => {
     element.style.display = '';
 };
 
-// Function to toggle the visibility of the mpv button 
-function toggleMPV(isVisible) {
-    const mpvbutton = document.getElementsByClassName('mpv-button')[0];
-    if (mpvbutton) {
-        mpvbutton.style.display = isVisible ? 'block' : 'none';
-    } else {
-        console.error('mpv-button element not found.');
-    }
-}
-
-// Function to toggle the visibility of the cfocus button 
-function toggleCFocus(isVisible) {
-    const cfocusbutton = document.getElementsByClassName('cfocus-button')[0];
-    if (cfocusbutton) {
-        cfocusbutton.style.display = isVisible ? 'block' : 'none';
-    } else {
-        console.error('cfocus-button element not found.');
-    }
-}
-
 function toggleDirectionPad(selector) {
     const directionPad = document.querySelector(selector);
     const listLayout = document.querySelector('.list-layout');
@@ -182,7 +154,7 @@ function toggleDirectionPad(selector) {
 }
 
 function togglePad(selector) {
-    const directionPads = document.querySelectorAll('.direction-pad, .pantilt-pad, .zoom-pad');
+    const directionPads = document.querySelectorAll('.zoom-pad, .focus-pad');
     directionPads.forEach(pad => {
         if (pad.classList.contains(selector.replace('.', ''))) {
             pad.classList.remove('hidden'); // Show the pad
@@ -192,26 +164,8 @@ function togglePad(selector) {
     });
 }
 
-function toggleZoomMenu(selector) {
-    const zoomMenus = document.querySelectorAll('.zoomr-menu, .zoom-menu');
-    zoomMenus.forEach(menu => {
-        if (menu.classList.contains(selector.replace('.', ''))) {
-            menu.classList.remove('hidden'); // Show the menu
-        } else {
-            menu.classList.add('hidden'); // Hide the menu
-        }
-    });
-}
-
 // Function to toggle the visibility of the direction container
 function toggleDirectionContainer(isVisible) {
-
-    const ptzContainer = document.getElementById('ptzContainer');
-    if (ptzContainer) {
-        ptzContainer.style.display = isVisible ? 'block' : 'none';
-    } else {
-        console.error('ptzContainer element not found.');
-    }
 
     const directionpadContainer = document.getElementById('directionpadContainer');
     if (directionpadContainer) {
@@ -226,18 +180,6 @@ function toggleDirectionContainer(isVisible) {
     } else {
         console.error('irContainer element not found.');
     }
-    const mpvbutton = document.getElementsByClassName('mpv-button')[0];
-    if (mpvbutton) {
-        mpvbutton.style.display = isVisible ? 'block' : 'none';
-    } else {
-        console.error('mpv-button element not found.');
-    }
-    // const clickIcon = document.getElementById('vidIcon');
-    // if (clickIcon) {
-    //     clickIcon.style.display = isVisible ? 'inline-block' : 'none';
-    // } else {
-    //     console.error('clickIcon element not found.');
-    // }
 
     const custompresetpadContainer = document.getElementById('customPresetPad');
     const customLabelPreset = document.querySelector('.custom-label-preset');
@@ -325,7 +267,7 @@ function animateButton(button) {
 }
 
 function setActiveHeading(headingClass) {
-    const allHeadings = document.querySelectorAll('.direction-move-heading, .direction-pan-heading, .direction-zoom-heading');
+    const allHeadings = document.querySelectorAll('.direction-zoom-heading, .direction-focus-heading');
     allHeadings.forEach(h => h.classList.remove('active'));
 
     const headings = document.querySelectorAll(headingClass);
@@ -343,7 +285,7 @@ async function fetchTwitchURL() {
         })
         .then(data => {
             // Update the global variable with the fetched URL
-            twitchURL = data.twitch.url || 'https://player.twitch.tv/?channel=alveussanctuary&parent=localhost';
+            twitchURL = data.twitch.url || 'https://player.twitch.tv/?channel=alveus&parent=localhost';
             localStorage.setItem('twitchURL', twitchURL);
 
             llURL = data.twitch.llurl || 'Not Available';
@@ -847,6 +789,10 @@ document.addEventListener('DOMContentLoaded', function () {
     gridIcon.addEventListener('click', switchToGridView);
     listIcon.addEventListener('click', switchToListView);
     vidIcon.addEventListener('click', switchToVidView);
+
+    // Set zoom and focus ui texts to saved values
+    updateZFUI('zoom');
+    updateZFUI('focus');
 });
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -1541,17 +1487,17 @@ function loadclickoverlay() {
 
     // Scrollwheel for zoom
     clickOverlay.addEventListener('wheel', (e) => {
-        const zoomIncrementValue = parseInt(localStorage.getItem('zoomIncrementValue'));
         e.preventDefault();
         if (getClickCam(e) == null) return;
-        let command = `!ptzzoom ${getClickCam(e)} `;
+
+        let action = '';
         if (event.deltaY < 0) {
-            command += (100 + zoomIncrementValue);
+            action = 'plus';
         } else if (event.deltaY > 0) {
-            command += (100 - zoomIncrementValue);
+            action = 'minus';
         }
-        command += checkNFC();
-        throttledSendCommand(command);
+
+        sendPadCommand('zoom', action, getClickCam(e), true);
     })
 
     clickOverlay.addEventListener('mouseleave', () => {
@@ -1607,126 +1553,6 @@ function loadclickoverlay() {
         }
         return camName;
     }
-}
-
-
-function loadclickzoomoverlay() {
-    const clickOverlay = document.getElementById("clickoverlay");
-    if (!clickOverlay) {
-        console.error("Click-overlay element not found.");
-        return;
-    }
-
-    const iframe = document.getElementById("twitchIframe");
-
-    const { boxBoundaries } = getBoxBoundaries();
-
-    let holdTimer;
-    const holdThreshold = 300; // Time in milliseconds to detect a "hold"
-    let isHold = false;
-
-    function calculateClick() {
-        const rawClickX = e.clientX;
-        const rawClickY = e.clientY;
-
-        const iframeRect = iframe.getBoundingClientRect();
-        const relativeX = rawClickX - iframeRect.left;
-        const relativeY = rawClickY - iframeRect.top;
-
-        const contentWidth = 1920;
-        const contentHeight = 1080;
-        const contentAspectRatio = contentWidth / contentHeight;
-
-        let effectiveWidth, effectiveHeight;
-
-        if (iframeRect.width / iframeRect.height > contentAspectRatio) {
-            effectiveHeight = iframeRect.height;
-            effectiveWidth = effectiveHeight * contentAspectRatio;
-        } else {
-            effectiveWidth = iframeRect.width;
-            effectiveHeight = effectiveWidth / contentAspectRatio;
-        }
-
-        const horizontalOffset = (iframeRect.width - effectiveWidth) / 2;
-        const verticalOffset = (iframeRect.height - effectiveHeight) / 2;
-
-        const scaledX = (relativeX - horizontalOffset) / effectiveWidth * contentWidth;
-        const scaledY = (relativeY - verticalOffset) / effectiveHeight * contentHeight;
-
-        let isWithinBox = false;
-        for (const box of boxBoundaries) {
-            if (
-                relativeX >= box.x &&
-                relativeX <= box.x + box.width &&
-                relativeY >= box.y &&
-                relativeY <= box.y + box.height
-            ) {
-                isWithinBox = true;
-                break;
-            }
-        }
-        return { scaledX, scaledY, isWithinBox };
-    }
-
-    clickOverlay.addEventListener('mousedown', (e) => {
-        if (e.button === 2) {
-            return; // Ignore right-clicks
-        }
-
-        holdTimer = setTimeout(() => {
-            isHold = true;
-
-            const { scaledX, scaledY, isWithinBox } = calculateClick();
-
-            if (isWithinBox) {
-                sendclickCommand(scaledX, scaledY);
-
-                spinTimer = setTimeout(() => {
-                    ptzSpin(0, 0, 50); // Start PTZ spin
-                }, 1500); // 1-second delay
-            } else {
-                console.log("Click is outside the box boundaries.");
-            }
-        }, holdThreshold);
-    });
-
-    clickOverlay.addEventListener('mouseup', (e) => {
-        if (e.button === 2) {
-            return; // Ignore right-clicks
-        }
-
-        clearTimeout(holdTimer);
-
-        if (!isHold) {
-            // Normal click action
-            const { scaledX, scaledY, isWithinBox } = calculateClick();
-
-            if (isWithinBox) {
-                sendclickCommand(scaledX, scaledY);
-            } else {
-                console.log("Click is outside the box boundaries.");
-            }
-        } else {
-            // If it was a hold, stop the spin
-            ptzSpin(0, 0, 0);
-        }
-
-        isHold = false;
-    });
-
-    clickOverlay.addEventListener('mouseleave', () => {
-        clearTimeout(holdTimer);
-        if (isHold) {
-            ptzSpin(0, 0, 0); // Stop the ptzSpin when the mouse leaves the overlay
-        }
-        isHold = false;
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            ptzSpin(0, 0, 0);
-        }
-    });
 }
 
 
@@ -2080,7 +1906,7 @@ function toggleCustomPresetContainerVisibility() {
 }
 
 function populateDropdowns(cameras) {
-    const zoomOptions = [0, 10, 20, 40, 50, 60, 70, 80, 90, 150, 200, 300, 400]; // Define your zoom levels here
+    const zoomOptions = [0, 10, 20, 40, 50, 60, 70, 80, 90, 150, 200, 300, 400, 500]; // Define your zoom levels here
 
     // Get references to the dropdown elements
     const dropdown1 = document.getElementById('swap-dropdown1');
@@ -2122,33 +1948,6 @@ function populateDropdowns(cameras) {
         // Append the option to the zoom dropdown
         dropdownz.appendChild(option.cloneNode(true));
     });
-}
-
-function sendptzpadCommand(direction) {
-    const sliderValue = document.getElementById('sliderValueLabel').textContent; // Get the current value assigned to the button
-    let pan = 0;
-    let tilt = 0;
-
-    // Determine the pan and tilt values based on the direction
-    switch (direction) {
-        case 'left':
-            pan = -sliderValue;
-            break;
-        case 'right':
-            pan = sliderValue;
-            break;
-        case 'up':
-            tilt = sliderValue;
-            break;
-        case 'down':
-            tilt = -sliderValue;
-            break;
-        default:
-            break;
-    }
-
-    const command = `!ptzset ${selectedCamera.toLowerCase()} ${pan} ${tilt} 0`; // Construct the command string
-    sendCommand(command);
 }
 
 
@@ -2248,23 +2047,6 @@ function sendLoadCommand(camera, preset) {
     sendCommand(command);
 }
 
-function sendDirectionCommand(direction) {
-    const command = `!ptzmove ${selectedCamera.toLowerCase()} ${direction}`;
-    sendCommand(command);
-}
-
-function sendPanTiltZoom() {
-    const pan = document.getElementById('panInput').value || '0';
-    const tilt = document.getElementById('tiltInput').value || '0';
-    const zoom = document.getElementById('zoomPTZInput').value || '0';
-    const command = `!ptzset ${selectedCamera.toLowerCase()} ${pan} ${tilt} ${zoom}`;
-    sendCommand(command);
-    // Clear the input values
-    document.getElementById('panInput').value = '';
-    document.getElementById('tiltInput').value = '';
-    document.getElementById('zoomPTZInput').value = '';
-}
-
 function toggleNFC() {
     const nfcButton = document.getElementById('nfcToggle');
     nfcButton.classList.toggle('active');
@@ -2314,32 +2096,6 @@ function sendZoomR() {
     // Clear the input values
     document.getElementById('zoomRInput').value = '';
     document.getElementById('zoom-dropdown').value = 'option1';
-}
-
-function sendpadZoom(action) {
-    let zoom = document.getElementById('sliderZoomLabel').textContent;
-
-    // Ensure the zoom value is a number
-    zoom = parseInt(zoom, 10);
-
-    if (action === 'minus') {
-        if (zoom <= 100) {
-            zoomLevel = 100 - zoom;
-        } else {
-            zoomLevel = 0;
-        }
-    }
-    if (action === 'plus') {
-        if (zoom <= 100) {
-            zoomLevel = zoom + 100;
-        } else if (zoom > 100) {
-            zoomLevel = zoom + 100;
-        }
-    }
-
-
-    const command = `!ptzzoom ${zoomLevel}`;
-    sendCommand(command);
 }
 
 function sendIRcommand(selected) {
@@ -2585,19 +2341,6 @@ function setPresetSwap(selected) {
 
 }
 
-// Function to release input after pressing enter on pan / tilt / zoom input boxes
-function blurOnEnter(event) {
-    if (event.key === 'Enter') {
-        event.target.blur();
-    }
-}
-
-// Add event listeners to each input element
-document.getElementById('zoomPTZInput').addEventListener('keydown', blurOnEnter);
-document.getElementById('tiltInput').addEventListener('keydown', blurOnEnter);
-document.getElementById('panInput').addEventListener('keydown', blurOnEnter);
-document.getElementById('zoomInput').addEventListener('keydown', blurOnEnter);
-
 // Add event listeners to both dropdowns to clear both inputs when an option other than "Select" is chosen
 document.getElementById('swap-dropdown1').addEventListener('change', function () {
     const selectedOption = this.value;
@@ -2633,673 +2376,6 @@ document.getElementById('swap2').addEventListener('input', function () {
 });
 
 // 
-// This next large section is all controller stuff
-// 
-let controllerIndex = null;
-
-window.addEventListener("gamepadconnected", (event) => {
-    handleConnectDisconnect(event, true);
-});
-
-window.addEventListener("gamepaddisconnected", (event) => {
-    handleConnectDisconnect(event, false);
-});
-
-function handleConnectDisconnect(event, connected) {
-    const gamepad = event.gamepad;
-    console.log(gamepad);
-
-    if (connected) {
-        controllerIndex = gamepad.index;
-        requestAnimationFrame(updateGamepadStatus);
-    } else {
-        controllerIndex = null;
-    }
-}
-
-let a_xPressed = false;
-let x_squarePressed = false;
-let b_circlePressed = false;
-let y_trianglePressed = false;
-
-let leftPressed = false;
-let rightPressed = false;
-let upPressed = false;
-let downPressed = false;
-
-let lastLeftTriggerSpeed = '';
-let lastRightTriggerSpeed = '';
-
-let lBumperPressed = false;
-let rBumperPressed = false;
-
-let leftStickPressed = false;
-let rightStickPressed = false;
-
-var controllerDefaults = {
-    'spamTimeout': 1.5,
-    'stickThresholdSlow': 0.1,
-    'stickThresholdMedium': 0.4,
-    'stickThresholdFast': 0.7,
-    'triggerThresholdSlow': 0.1,
-    'triggerThresholdMedium': 0.4,
-    'triggerThresholdFast': 0.8,
-    'movementSpeedSlow': 10,
-    'movementSpeedMedium': 30,
-    'movementSpeedFast': 80,
-    'zoomSpeedSlow': 10,
-    'zoomSpeedMedium': 20,
-    'zoomSpeedFast': 30,
-    'focusSpeedSlow': 1,
-    'focusSpeedMedium': 2,
-    'focusSpeedFast': 3
-};
-localStorage.setItem('controllerDefaults', JSON.stringify(controllerDefaults));
-
-var controllerSettings = JSON.parse(localStorage.getItem('controllerSettings'));
-if (!controllerSettings) {
-    var controllerSettings = {
-        'spamTimeout': controllerDefaults['spamTimeout'],
-        'stickThresholdSlow': controllerDefaults['stickThresholdSlow'],
-        'stickThresholdMedium': controllerDefaults['stickThresholdMedium'],
-        'stickThresholdFast': controllerDefaults['stickThresholdFast'],
-        'triggerThresholdSlow': controllerDefaults['triggerThresholdSlow'],
-        'triggerThresholdMedium': controllerDefaults['triggerThresholdMedium'],
-        'triggerThresholdFast': controllerDefaults['triggerThresholdFast'],
-        'movementSpeedSlow': controllerDefaults['movementSpeedSlow'],
-        'movementSpeedMedium': controllerDefaults['movementSpeedMedium'],
-        'movementSpeedFast': controllerDefaults['movementSpeedFast'],
-        'zoomSpeedSlow': controllerDefaults['zoomSpeedSlow'],
-        'zoomSpeedMedium': controllerDefaults['zoomSpeedMedium'],
-        'zoomSpeedFast': controllerDefaults['zoomSpeedFast'],
-        'focusSpeedSlow': controllerDefaults['focusSpeedSlow'],
-        'focusSpeedMedium': controllerDefaults['focusSpeedMedium'],
-        'focusSpeedFast': controllerDefaults['focusSpeedFast']
-    };
-    localStorage.setItem('controllerSettings', JSON.stringify(controllerSettings));
-}
-
-const GAMEPAD_UPDATE_TIMEOUT = 100;
-let timeout = 0;
-// This will force a delay between ptzspin commands to prevent shadow bans (hopefully)
-const SPAM_TIMEOUT = (controllerSettings['spamTimeout'] * 1000) / GAMEPAD_UPDATE_TIMEOUT;
-console.log(`Timeout: ${SPAM_TIMEOUT}`);
-
-// Define thresholds for stick speeds
-const STICK_THRESHOLD_SLOW = controllerSettings['stickThresholdSlow'];
-const STICK_THRESHOLD_MEDIUM = controllerSettings['stickThresholdMedium'];
-const STICK_THRESHOLD_FAST = controllerSettings['stickThresholdFast'];
-// Define thresholds for trigger speeds
-const TRIGGER_THRESHOLD_SLOW = controllerSettings['triggerThresholdSlow'];
-const TRIGGER_THRESHOLD_MEDIUM = controllerSettings['triggerThresholdMedium'];
-const TRIGGER_THRESHOLD_FAST = controllerSettings['triggerThresholdFast'];
-
-// Define speeds for pan/tilt
-const SPEEDS = {
-    'slow': controllerSettings['movementSpeedSlow'],
-    'medium': controllerSettings['movementSpeedMedium'],
-    'fast': controllerSettings['movementSpeedFast']
-};
-// Define speeds for zoom
-const ZOOM_SPEEDS = {
-    'slow': controllerSettings['zoomSpeedSlow'],
-    'medium': controllerSettings['zoomSpeedMedium'],
-    'fast': controllerSettings['zoomSpeedFast']
-}
-// Define speeds for focus
-const FOCUS_SPEEDS = {
-    'slow': controllerSettings['focusSpeedSlow'],
-    'medium': controllerSettings['focusSpeedMedium'],
-    'fast': controllerSettings['focusSpeedFast']
-}
-
-let leftTriggerSpeed = null;
-let rightTriggerSpeed = null;
-let leftXSpeed = null;
-let leftYSpeed = null;
-let rightXSpeed = null;
-let rightYSpeed = null;
-
-let lastLeftXDir = '';
-let lastLeftYDir = '';
-let lastLeftXSpeed = '';
-let lastLeftYSpeed = '';
-
-let lastRightXDir = '';
-let lastRightYDir = '';
-let lastRightXSpeed = '';
-let lastRightYSpeed = '';
-
-// Track last sent command
-let lastSpinCommand = { pan: 0, tilt: 0, zoom: 0 };
-let lastFocusCommand = { focus: 0 };
-
-function updateGamepadStatus() {
-    if (controllerIndex !== null) {
-        const gamepad = navigator.getGamepads()[controllerIndex];
-
-        let pan = 0;
-        let tilt = 0;
-        let zoom = 0;
-        let focus = 0;
-
-        function handleTriggers(buttons) {
-            function logTriggerSpeed(triggerSpeed, trigger) {
-                if (trigger == 'Left') {
-                    zoom = -ZOOM_SPEEDS[triggerSpeed];
-                } else if (trigger == 'Right') {
-                    zoom = ZOOM_SPEEDS[triggerSpeed];
-                }
-            }
-
-            function shouldLogTriggerMovement(triggerSpeed, trigger) {
-                if (triggerSpeed !== null) {
-                    if (trigger == 'Left') {
-                        return triggerSpeed === lastLeftTriggerSpeed;
-                    } else if (trigger == 'Right') {
-                        return triggerSpeed === lastRightTriggerSpeed;
-                    }
-                }
-            }
-
-            function updateLastTriggerMovement(triggerSpeed, trigger) {
-                if (trigger == 'Left') {
-                    lastLeftTriggerSpeed = triggerSpeed;
-                } else if (trigger == 'Right') {
-                    lastRightTriggerSpeed = triggerSpeed;
-                }
-            }
-
-            const leftTrigger = buttons[6].value;
-            const rightTrigger = buttons[7].value;
-
-            leftTriggerSpeed = getSpeedLevel(leftTrigger, TRIGGER_THRESHOLD_FAST, TRIGGER_THRESHOLD_MEDIUM, TRIGGER_THRESHOLD_SLOW);
-            rightTriggerSpeed = getSpeedLevel(rightTrigger, TRIGGER_THRESHOLD_FAST, TRIGGER_THRESHOLD_MEDIUM, TRIGGER_THRESHOLD_SLOW);
-
-            if (shouldLogTriggerMovement(leftTriggerSpeed, 'Left')) {
-                logTriggerSpeed(leftTriggerSpeed, 'Left');
-            }
-
-            if (shouldLogTriggerMovement(rightTriggerSpeed, 'Right')) {
-                logTriggerSpeed(rightTriggerSpeed, 'Right');
-            }
-
-            updateLastTriggerMovement(leftTriggerSpeed, 'Left');
-            updateLastTriggerMovement(rightTriggerSpeed, 'Right');
-        }
-
-        function handleButtons(buttons) {
-            const a_x = buttons[0].pressed;
-            const b_circle = buttons[1].pressed;
-            const x_square = buttons[2].pressed;
-            const y_triangle = buttons[3].pressed;
-            const lBumper = buttons[4].pressed;
-            const rBumper = buttons[5].pressed;
-            const leftStick = buttons[10].pressed;
-            const rightStick = buttons[11].pressed;
-            const up = buttons[12].pressed;
-            const down = buttons[13].pressed;
-            const left = buttons[14].pressed;
-            const right = buttons[15].pressed;
-
-            // Handle bottom button
-            if (a_x && !a_xPressed) {
-                sendIRcommand('auto');
-                a_xPressed = true;
-            } else if (!a_x && a_xPressed) {
-                a_xPressed = false;
-            }
-            // Handle right button
-            if (b_circle && !b_circlePressed) {
-                sendIRcommand('on');
-                b_circlePressed = true;
-            } else if (!b_circle && b_circlePressed) {
-                b_circlePressed = false;
-            }
-            // Handle left button
-            if (x_square && !x_squarePressed) {
-                sendIRcommand('off');
-                x_squarePressed = true;
-            } else if (!x_square && x_squarePressed) {
-                x_squarePressed = false;
-            }
-            // Handle top button
-            if (y_triangle && !y_trianglePressed) {
-                sendReset(selectedCamera)
-                y_trianglePressed = true;
-            } else if (!y_triangle && y_trianglePressed) {
-                y_trianglePressed = false;
-            }
-            // Handle left bumper
-            if (lBumper && !lBumperPressed) {
-                sendAutoFocusCommand('off');
-                lBumperPressed = true;
-            } else if (!lBumper && lBumperPressed) {
-                lBumperPressed = false;
-            }
-            // Handle right bumper
-            if (rBumper && !rBumperPressed) {
-                sendAutoFocusCommand('on');
-                rBumperPressed = true;
-            } else if (!rBumper && rBumperPressed) {
-                rBumperPressed = false;
-            }
-            // Handle left stick press (acts as an emergency break of sorts)
-            if (leftStick && !leftStickPressed) {
-                ptzSpin(0, 0, 0);
-                timeout = 0; // Reset spam timer to prevent movement for the specified timeout
-                lastSpinCommand = { pan: 0, tilt: 0, zoom: 0 };
-                leftStickPressed = true;
-            } else if (!leftStick && leftStickPressed) {
-                leftStickPressed = false;
-            }
-            // Handle right stick press (acts as an emergency break of sorts)
-            if (rightStick && !rightStickPressed) {
-                ptzCFocus(0);
-                timeout = 0; // Reset spam timer to prevent movement for the specified timeout
-                lastFocusCommand = { focus: 0 };
-                rightStickPressed = true;
-            } else if (!rightStick && rightStickPressed) {
-                rightStickPressed = false;
-            }
-            // Handle up button
-            if (up && !upPressed) {
-                console.log("Up button pressed");
-                upPressed = true;
-            } else if (!up && upPressed) {
-                upPressed = false;
-            }
-            // Handle down button
-            if (down && !downPressed) {
-                console.log("Down button pressed");
-                downPressed = true;
-            } else if (!down && downPressed) {
-                downPressed = false;
-            }
-            // Handle left button
-            if (left && !leftPressed) {
-                console.log("Left button pressed");
-                leftPressed = true;
-            } else if (!left && leftPressed) {
-                leftPressed = false;
-            }
-            // Handle right button
-            if (right && !rightPressed) {
-                console.log("Right button pressed");
-                rightPressed = true;
-            } else if (!right && rightPressed) {
-                rightPressed = false;
-            }
-        }
-
-        // Helper function to determine speed level based on axis/trigger value and given thresholds
-        function getSpeedLevel(value, fastThreshold, mediumThreshold, slowThreshold) {
-            if (Math.abs(value) > fastThreshold) {
-                return 'fast';
-            } else if (Math.abs(value) > mediumThreshold) {
-                return 'medium';
-            } else if (Math.abs(value) > slowThreshold) {
-                return 'slow';
-            }
-            return null;
-        }
-
-        function handleSticks(axes) {
-            if (timeout <= SPAM_TIMEOUT) {
-                timeout += 1;
-            }
-
-            // Helper function to determine the direction a stick is moved
-            function getDirection(x, y) {
-                if (y < 0) return 'Up';
-                if (y > 0) return 'Down';
-                if (x < 0) return 'Left';
-                if (x > 0) return 'Right';
-                return '';
-            }
-
-            // Update pan/tilt/focus values based on stick direction and speed value
-            function logDirectionAndSpeed(xSpeed, ySpeed, xDir, yDir, stick) {
-                if (xSpeed && ySpeed && xDir && yDir) {
-                    // Diagonals
-                    if (stick == 'Left') {
-                        if (yDir == 'Up' && xDir == 'Left') {
-                            pan = -SPEEDS[xSpeed];
-                            tilt = SPEEDS[ySpeed];
-                        } else if (yDir == 'Up' && xDir == 'Right') {
-                            pan = SPEEDS[xSpeed];
-                            tilt = SPEEDS[ySpeed];
-                        } else if (yDir == 'Down' && xDir == 'Left') {
-                            pan = -SPEEDS[xSpeed];
-                            tilt = -SPEEDS[ySpeed];
-                        } else if (yDir == 'Down' && xDir == 'Right') {
-                            pan = SPEEDS[xSpeed];
-                            tilt = -SPEEDS[ySpeed];
-                        }
-                    } else if (stick == 'Right') {
-                        // Left/Right aren't used on the right stick, only interested in the Y value
-                        if (yDir == 'Up' && xDir == 'Left') {
-                            focus = FOCUS_SPEEDS[ySpeed];
-                        } else if (yDir == 'Up' && xDir == 'Right') {
-                            focus = FOCUS_SPEEDS[ySpeed];
-                        } else if (yDir == 'Down' && xDir == 'Left') {
-                            focus = -FOCUS_SPEEDS[ySpeed];
-                        } else if (yDir == 'Down' && xDir == 'Right') {
-                            focus = -FOCUS_SPEEDS[ySpeed];
-                        }
-                    }
-                } else if (xSpeed && xDir) {
-                    // Left/Right
-                    if (stick == 'Left') {
-                        if (xDir == 'Left') {
-                            pan = -SPEEDS[xSpeed];
-                        } else if (xDir == 'Right') {
-                            pan = SPEEDS[xSpeed];
-                        }
-                    } else if (stick == 'Right') {
-                        if (xDir == 'Left') {
-                            // Unused for now
-                        } else if (xDir == 'Right') {
-                            // Unused for now
-                        }
-                    }
-                } else if (ySpeed && yDir) {
-                    // Up/Down
-                    if (stick == 'Left') {
-                        if (yDir == 'Up') {
-                            tilt = SPEEDS[ySpeed];
-                        } else if (yDir == 'Down') {
-                            tilt = -SPEEDS[ySpeed];
-                        }
-                    } else if (stick == 'Right') {
-                        if (yDir == 'Up') {
-                            focus = FOCUS_SPEEDS[ySpeed];
-                        } else if (yDir == 'Down') {
-                            focus = -FOCUS_SPEEDS[ySpeed];
-                        }
-                    }
-                }
-            }
-
-            // Check if the movement and speed match the previous call
-            // Movement direction and speed need to be the same for consecutive function calls to run
-            // This prevents middle states from triggering multiple commands
-            function shouldLogMovement(xSpeed, ySpeed, xDir, yDir, stick) {
-                if (xSpeed != null || ySpeed != null) {
-                    if (stick == 'Left') {
-                        return (
-                            xSpeed === lastLeftXSpeed &&
-                            ySpeed === lastLeftYSpeed &&
-                            xDir === lastLeftXDir &&
-                            yDir === lastLeftYDir
-                        );
-                    } else if (stick == 'Right') {
-                        return (
-                            xSpeed === lastRightXSpeed &&
-                            ySpeed === lastRightYSpeed &&
-                            xDir === lastRightXDir &&
-                            yDir === lastRightYDir
-                        );
-                    }
-                }
-            }
-
-            function updateLastMovement(xSpeed, ySpeed, xDir, yDir, stick) {
-                if (stick == 'Left') {
-                    lastLeftXSpeed = xSpeed;
-                    lastLeftYSpeed = ySpeed;
-                    lastLeftXDir = xDir;
-                    lastLeftYDir = yDir;
-                } else if (stick == 'Right') {
-                    lastRightXSpeed = xSpeed;
-                    lastRightYSpeed = ySpeed;
-                    lastRightXDir = xDir;
-                    lastRightYDir = yDir;
-                }
-            }
-
-            const leftStickX = axes[0];
-            const leftStickY = axes[1];
-
-            leftXSpeed = getSpeedLevel(leftStickX, STICK_THRESHOLD_FAST, STICK_THRESHOLD_MEDIUM, STICK_THRESHOLD_SLOW);
-            leftYSpeed = getSpeedLevel(leftStickY, STICK_THRESHOLD_FAST, STICK_THRESHOLD_MEDIUM, STICK_THRESHOLD_SLOW);
-            const leftXDir = getDirection(leftStickX, 0);
-            const leftYDir = getDirection(0, leftStickY);
-
-            if (shouldLogMovement(leftXSpeed, leftYSpeed, leftXDir, leftYDir, 'Left')) {
-                logDirectionAndSpeed(leftXSpeed, leftYSpeed, leftXDir, leftYDir, 'Left');
-            }
-
-            // Update the last known movement and speed for the next call
-            updateLastMovement(leftXSpeed, leftYSpeed, leftXDir, leftYDir, 'Left');
-
-            const rightStickX = axes[2];
-            const rightStickY = axes[3];
-
-            rightXSpeed = getSpeedLevel(rightStickX, STICK_THRESHOLD_FAST, STICK_THRESHOLD_MEDIUM, STICK_THRESHOLD_SLOW);
-            rightYSpeed = getSpeedLevel(rightStickY, STICK_THRESHOLD_FAST, STICK_THRESHOLD_MEDIUM, STICK_THRESHOLD_SLOW);
-            const rightXDir = getDirection(rightStickX, 0);
-            const rightYDir = getDirection(0, rightStickY);
-
-            if (shouldLogMovement(rightXSpeed, rightYSpeed, rightXDir, rightYDir, 'Right')) {
-                logDirectionAndSpeed(rightXSpeed, rightYSpeed, rightXDir, rightYDir, 'Right');
-            }
-
-            // Update the last known movement and speed for the next call
-            updateLastMovement(rightXSpeed, rightYSpeed, rightXDir, rightYDir, 'Right');
-        }
-        handleButtons(gamepad.buttons);
-        handleTriggers(gamepad.buttons);
-        handleSticks(gamepad.axes);
-
-        if ((!leftXSpeed && !leftYSpeed) && (!leftTriggerSpeed && !rightTriggerSpeed) && (lastSpinCommand.pan !== 0 || lastSpinCommand.tilt !== 0 || lastSpinCommand.zoom !== 0)) {
-            ptzSpin(0, 0, 0);
-            lastSpinCommand = { pan: 0, tilt: 0, zoom: 0 };
-        }
-
-        if ((!rightXSpeed && !rightYSpeed) && lastFocusCommand.focus !== 0) {
-            ptzCFocus(0);
-            lastFocusCommand = { focus: 0 };
-        }
-
-        if (timeout > SPAM_TIMEOUT && (pan !== lastSpinCommand.pan || tilt !== lastSpinCommand.tilt || zoom !== lastSpinCommand.zoom || focus !== lastFocusCommand.focus)) {
-            if (pan !== 0 || tilt !== 0 || zoom !== 0) {
-                ptzSpin(pan, tilt, zoom);
-                lastSpinCommand = { pan, tilt, zoom };
-                timeout = 0;
-            } else if (focus !== 0) {
-                ptzCFocus(focus);
-                lastFocusCommand = { focus };
-                timeout = 0;
-            }
-        }
-    }
-    setTimeout(() => requestAnimationFrame(updateGamepadStatus), GAMEPAD_UPDATE_TIMEOUT);
-}
-// 
-// Woo end of controller stuff
-// 
-
-// Arrow key ptzspin
-let panSpeed = 0;
-let tiltSpeed = 0;
-let zoomSpeed = 0;
-let arrowIsPan = 1;
-let arrowIsTilt = 1;
-let arrowIsZoom = 1;
-
-function handlePtzSpin(event) {
-
-    // Check if the target element is an input box or textarea
-    if (event.target.tagName.toLowerCase() === 'input' || event.target.tagName.toLowerCase() === 'textarea') {
-        // Allow default behavior of arrow keys inside input boxes and textareas
-        return;
-    }
-    event.preventDefault(); // Prevent default only for arrow keys outside input boxes and textareas
-
-    if (event.repeat) return; // Ignore repeated events
-
-    switch (event.key) {
-        case 'ArrowLeft':
-            panSpeed = -10; // Start panning left
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            arrowIsPan = 2;
-            break;
-        case 'ArrowRight':
-            panSpeed = 10; // Start panning right
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            arrowIsPan = 2;
-            break;
-        case 'ArrowUp':
-            tiltSpeed = 10; // Start tilting up
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            arrowIsTilt = 2;
-            break;
-        case 'ArrowDown':
-            tiltSpeed = -10; // Start tilting down
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            arrowIsTilt = 2;
-            break;
-        case '=':
-            zoomSpeed = 5; // Start zooming in
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            arrowIsZoom = 2;
-            break;
-        case '-':
-            zoomSpeed = -5; // Start zooming out
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            arrowIsZoom = 2;
-            break;
-        case '1':
-            // Adjust speed to a low setting
-            panSpeed = panSpeed > 0 ? 10 : (panSpeed < 0 ? -10 : panSpeed);
-            tiltSpeed = tiltSpeed > 0 ? 10 : (tiltSpeed < 0 ? -10 : tiltSpeed);
-            zoomSpeed = zoomSpeed > 0 ? 10 : (zoomSpeed < 0 ? -10 : zoomSpeed);
-            arrowIsdown = 2;
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            break;
-        case '2':
-            // Adjust speed to a medium setting
-            panSpeed = panSpeed > 0 ? 30 : (panSpeed < 0 ? -30 : panSpeed);
-            tiltSpeed = tiltSpeed > 0 ? 30 : (tiltSpeed < 0 ? -30 : tiltSpeed);
-            zoomSpeed = zoomSpeed > 0 ? 30 : (zoomSpeed < 0 ? -30 : zoomSpeed);
-            arrowIsdown = 2;
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            break;
-        case '3':
-            // Adjust speed to a high setting
-            panSpeed = panSpeed > 0 ? 50 : (panSpeed < 0 ? -50 : panSpeed);
-            tiltSpeed = tiltSpeed > 0 ? 50 : (tiltSpeed < 0 ? -50 : tiltSpeed);
-            zoomSpeed = zoomSpeed > 0 ? 50 : (zoomSpeed < 0 ? -50 : zoomSpeed);
-
-            arrowIsdown = 2;
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            break;
-        case '4':
-            // Adjust speed to a high setting
-            panSpeed = panSpeed > 0 ? 80 : (panSpeed < 0 ? -80 : panSpeed);
-            tiltSpeed = tiltSpeed > 0 ? 80 : (tiltSpeed < 0 ? -80 : tiltSpeed);
-            zoomSpeed = zoomSpeed > 0 ? 80 : (zoomSpeed < 0 ? -80 : zoomSpeed);
-            arrowIsdown = 2;
-            ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-            break;
-    }
-}
-
-// cfocus
-let focusSpeed = 0;
-let inputIsFocus = 1;
-
-function handlePtzCFocus(event) {
-
-    // Check if the target element is an input box or textarea
-    if (event.target.tagName.toLowerCase() === 'input' || event.target.tagName.toLowerCase() === 'textarea') {
-        // Allow default behavior of arrow keys inside input boxes and textareas
-        return;
-    }
-    event.preventDefault(); // Prevent default only for arrow keys outside input boxes and textareas
-
-    if (event.repeat) return; // Ignore repeated events
-
-    switch (event.key) {
-        case ',':
-            focusSpeed = -1; // Start focusing closer to cam
-            ptzCFocus(focusSpeed);
-            inputIsFocus = 1;
-            break;
-        case '.':
-            focusSpeed = 1; // Start focusing further from cam
-            ptzCFocus(focusSpeed);
-            inputIsFocus = 1;
-            break;
-        case '1':
-            // Adjust speed to a low setting
-            focusSpeed = focusSpeed > 0 ? 1 : (focusSpeed < 0 ? -1 : focusSpeed);
-            inputIsFocus = 2;
-            ptzCFocus(focusSpeed);
-            break;
-        case '2':
-            // Adjust speed to a medium setting
-            focusSpeed = focusSpeed > 0 ? 2 : (focusSpeed < 0 ? -2 : focusSpeed);
-            inputIsFocus = 2;
-            ptzCFocus(focusSpeed);
-            break;
-        case '3':
-            // Adjust speed to a high setting
-            focusSpeed = focusSpeed > 0 ? 5 : (focusSpeed < 0 ? -5 : focusSpeed);
-            inputIsFocus = 2;
-            ptzCFocus(focusSpeed);
-            break;
-        case '4':
-            // Adjust speed to a high setting
-            focusSpeed = focusSpeed > 0 ? 10 : (focusSpeed < 0 ? -10 : focusSpeed);
-            inputIsFocus = 2;
-            ptzCFocus(focusSpeed);
-            break;
-    }
-}
-
-function handleKeyUp(event) {
-    const isSpinEnabled = localStorage.getItem('isSpinEnabled') === 'true';
-
-    // Check if event.key is in arrowKeys or plusminusKeys and isSpinEnabled is true
-    if (isSpinEnabled) {
-        // Event listener for keyup
-        switch (event.key) {
-            case 'ArrowLeft':
-            case 'ArrowRight':
-                panSpeed = 0; // Stop panning
-                ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-                arrowIsPan = 1;
-                break;
-            case 'ArrowUp':
-            case 'ArrowDown':
-                tiltSpeed = 0; // Stop tilting
-                ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-                arrowIsTilt = 1;
-                break;
-            case '=':
-            case '-':
-                zoomSpeed = 0; // Stop zooming
-                ptzSpin(panSpeed, tiltSpeed, zoomSpeed);
-                arrowIsZoom = 1;
-                break;
-        }
-    }
-
-    const isCFocusEnabled = localStorage.getItem('isCFocusEnabled') === 'true';
-
-    if (isCFocusEnabled) {
-        // Event listener for keyup
-        switch (event.key) {
-            case ',':
-            case '.':
-                focusSpeed = 0; // Stop focus change
-                ptzCFocus(focusSpeed);
-                break;
-        }
-    }
-}
 
 function handleHotkeyswap(event) {
     // Define the command to send based on the key pressed
@@ -3336,44 +2412,38 @@ function handleHotkeyswap(event) {
 function handleHotkeyZoomFocus(event) {
     if (event.repeat) return;
 
-    const zoomIncrementValue = parseInt(localStorage.getItem('zoomIncrementValue'));
-    const focusIncrementValue = localStorage.getItem('focusIncrementValue');
+    // use the same system as the direction pad
+    let type = '';
+    let action = '';
 
-    let command = '';
     switch (event.key) {
         case '-':
-            command = `!ptzzoom ${selectedCamera.toLowerCase()} ${100 - zoomIncrementValue}${checkNFC()}`;
+            type = 'zoom';
+            action = 'minus';
             break;
         case '=':
         case '+':
-            command = `!ptzzoom ${selectedCamera.toLowerCase()} ${100 + zoomIncrementValue}${checkNFC()}`;
+            type = 'zoom';
+            action = 'plus';
             break;
         case '[':
-            command = `!ptzfocus ${selectedCamera.toLowerCase()} -${focusIncrementValue}`;
+        case ',':
+            type = 'focus';
+            action = 'minus';
             break;
         case ']':
-            command = `!ptzfocus ${selectedCamera.toLowerCase()} ${focusIncrementValue}`;
+        case '.':
+            type = 'focus';
+            action = 'plus';
             break;
     }
 
-    // Send the command
-    sendCommand(command);
-}
-
-function ptzCFocus(focusSpeed) {
-    const command = `!ptzcfocus ${selectedCamera.toLowerCase()} ${focusSpeed}`;
-    sendCommand(command);
-}
-
-function ptzSpin(panSpeed, tiltSpeed, zoomSpeed) {
-    const command = `!ptzspin ${selectedCamera.toLowerCase()} ${panSpeed} ${tiltSpeed} ${zoomSpeed} `;
-    sendCommand(command);
+    sendPadCommand(type, action);
 }
 // handle key down events
 
 // Attach the handleKeyDown function to the keydown event
 document.addEventListener('keydown', handleKeyDown);
-document.addEventListener('keyup', handleKeyUp);
 
 let keysPressed = ''; // Keep track of the keys pressed
 const delay = 1000; // Adjust the delay as needed
@@ -3381,47 +2451,14 @@ let timeoutId; // Keep track of the setTimeout ID
 
 
 function handleKeyDown(event) {
-    // Check if the arrow key checkbox state is stored in local storage
-    const savedArrowKeyCheckboxState = localStorage.getItem('arrowKeyCheckboxState');
+    // Check if the hotkey checkbox state is stored in local storage
+    const savedhotkeyCheckboxState = localStorage.getItem('hotkeyCheckboxState');
     const savedSwapHotkeyCheckboxState = localStorage.getItem('swapHotkeyCheckboxState');
     const savedZoomFocusHotkeyCheckboxState = localStorage.getItem('zoomFocusHotkeyCheckboxState');
     console.log(event);
 
-    if (savedArrowKeyCheckboxState !== 'true') {
+    if (savedhotkeyCheckboxState !== 'true') {
         return; // Exit the function if checkbox is not checked (or if the state is not found in local storage)
-    }
-
-    const arrowKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    const numberKeys = ['1', '2', '3', '4'];
-    const plusminusKeys = ['=', '-'];
-    const isSpinEnabled = localStorage.getItem('isSpinEnabled') === 'true';
-    console.log('isSpinEnabled:', isSpinEnabled);
-
-    if ((arrowKeys.includes(event.key) || plusminusKeys.includes(event.key)) && isSpinEnabled) {
-        lastKeyPressed = event.key;
-        handlePtzSpin(event);
-        return;
-        // } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
-        //     handleArrowKeys(event);
-        //     return;
-    }
-
-    if (numberKeys.includes(event.key) && (arrowIsPan == 2 || arrowIsTilt == 2 || arrowIsZoom == 2)) {
-        handlePtzSpin(event);
-        return;
-    }
-
-    const focusfarnearkeys = [',', '.'];
-    const isCFocusEnabled = localStorage.getItem('isCFocusEnabled') === 'true';
-
-    if (focusfarnearkeys.includes(event.key) && isCFocusEnabled) {
-        handlePtzCFocus(event);
-        return;
-    }
-
-    if (numberKeys.includes(event.key) && inputIsFocus == 2) {
-        handlePtzCFocus(event);
-        return;
     }
 
     // Enable Shift + number key to work for swap, Ctrl + number also works
@@ -3433,7 +2470,7 @@ function handleKeyDown(event) {
     }
 
     // Enable plus and minus for zoom and brackets for focus
-    const zoomFocusKeys = ['-', '=', '+', '[', ']'];
+    const zoomFocusKeys = ['-', '=', '+', '[', ']', ',', '.'];
     if ((savedZoomFocusHotkeyCheckboxState == 'true') && (zoomFocusKeys.includes(event.key))) {
         handleHotkeyZoomFocus(event);
     }
@@ -3450,7 +2487,7 @@ function handleKeyDown(event) {
         }
     }
     // Check if the pressed key is a number (0-9) and no other keys are pressed
-    if (event.key >= '0' && event.key <= '9' && keysPressed === '' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && !event.ctrlKey && !isSpinEnabled) {
+    if (event.key >= '0' && event.key <= '9' && keysPressed === '' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && !event.ctrlKey) {
         // Convert the key to a number
         const index = event.key === '0' ? 9 : parseInt(event.key, 10) - 1; // Convert '1' to 0, '2' to 1, etc.
         // Get the list of camera buttons
@@ -3480,34 +2517,6 @@ function handleKeyDown(event) {
 
     // Handle hotkey functionality
     handleHotkey(event);
-}
-
-function handleArrowKeys(event) {
-    // Check if the target element is an input box or textarea
-    if (event.target.tagName.toLowerCase() === 'input' || event.target.tagName.toLowerCase() === 'textarea') {
-        // Allow default behavior of arrow keys inside input boxes and textareas
-        return;
-    }
-    event.preventDefault(); // Prevent default only for arrow keys outside input boxes and textareas
-    if (event.repeat) return;
-
-    // Execute sendDirectionCommand based on the pressed arrow key
-    switch (event.key) {
-        case 'ArrowUp':
-            sendDirectionCommand('up');
-            break;
-        case 'ArrowDown':
-            sendDirectionCommand('down');
-            break;
-        case 'ArrowLeft':
-            sendDirectionCommand('left');
-            break;
-        case 'ArrowRight':
-            sendDirectionCommand('right');
-            break;
-        default:
-            break;
-    }
 }
 
 function handleHotkey(event) {
@@ -3674,54 +2683,126 @@ async function getCustomHotkeys() {
     }
 }
 
+const steppedSettings = {
+    zoom: {
+        values: ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '150', '200', '300', '400'],
+        storageKey: 'zoomIncrementValue',
+        labelId: 'sliderZoomLabel',
+        suffix: '%',
+        currentValue: null,
+    },
+    focus: {
+        values: ['10', '25', '50', '100', '200', '300', '400', '500', '1000'],
+        storageKey: 'focusIncrementValue',
+        labelId: 'sliderFocusLabel',
+        suffix: '',
+        currentValue: null,
+    },
+};
 
-function updatePanTiltZoom() {
-    const sliderValue = parseInt(document.getElementById('speedSlider').value);
-    const panInput = document.getElementById('panInput');
-    const tiltInput = document.getElementById('tiltInput');
-    const zoomPTZInput = document.getElementById('zoomPTZInput');
+function getSavedValue(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return undefined;
 
-    // Update input values based on slider position
-    panInput.value = sliderValue;
-    tiltInput.value = sliderValue;
-    zoomPTZInput.value = sliderValue;
-
-    // Call the sendPanTiltZoom function to send the updated values
-    sendPanTiltZoom();
+    try {
+        const saved = localStorage.getItem(setting.storageKey);
+        if (setting.values.includes(saved)) {
+            return saved;
+        }
+    } catch (error) {
+        // Ignore storage access errors
+    }
+    return setting.values[0];
 }
 
-// ptz and zoom pad sliders config
-// Get the button element
-const button = document.getElementById('sliderValueLabel');
+function updateZFUI(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return;
 
-// PanTilt middle button
-const values = ['0.5', '1', '3', '6', '9']; // Define the three values
-let currentIndex = 0; // Initialize the index to 0
+    if (setting.currentValue === null) {
+        setting.currentValue = getSavedValue(type);
+    }
 
-function toggleValues() {
-    currentIndex = (currentIndex + 1) % values.length; // Increment index and loop back to 0 if it exceeds the array length
-    document.getElementById('sliderValueLabel').textContent = values[currentIndex]; // Update the button label with the new value
-}
+    const label = document.getElementById(setting.labelId);
+    if (label) {
+        label.textContent = setting.currentValue + setting.suffix;
+    }
 
-//const zoomValues = ['0', '5', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55', '60', '65', '70', '75', '80', '85', '90', '95', '100', '105'];
-const zoomValues = ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '150', '200', '300', '400'];
-let currentZoomIndex = 0;
-
-function updateZoomLabel() {
-    document.getElementById('sliderZoomLabel').textContent = zoomValues[currentZoomIndex] + '%';
-}
-
-function incrementZoom() {
-    if (currentZoomIndex < zoomValues.length - 1) {
-        currentZoomIndex++;
-        updateZoomLabel();
+    try {
+        localStorage.setItem(setting.storageKey, setting.currentValue);
+    } catch (error) {
+        // Ignore storage write errors
     }
 }
 
-function decrementZoom() {
-    if (currentZoomIndex > 0) {
-        currentZoomIndex--;
-        updateZoomLabel();
+function increment(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return;
+
+    const current = setting.currentValue ?? getSavedValue(type);
+    const index = setting.values.indexOf(current);
+    if (index !== -1 && index < setting.values.length - 1) {
+        setting.currentValue = setting.values[index + 1];
+        updateZFUI(type);
+    }
+}
+
+function decrement(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return;
+
+    const current = setting.currentValue ?? getSavedValue(type);
+    const index = setting.values.indexOf(current);
+    if (index > 0) {
+        setting.currentValue = setting.values[index - 1];
+        updateZFUI(type);
+    }
+}
+
+const padCommandConfig = {
+    zoom: {
+        command: '!ptzzoom',
+        getPayload(action, currentValue) {
+            const zoom = parseInt(currentValue) || 0;
+            console.log(zoom);
+
+            if (action === 'minus') {
+                return zoom <= 100 ? 100 - zoom : 0;
+            }
+            if (action === 'plus') {
+                return zoom + 100;
+            }
+            return 0;
+        },
+    },
+    focus: {
+        command: '!ptzfocus',
+        getPayload(action, currentValue) {
+            const focus = parseInt(currentValue) || 0;
+
+            if (action === 'plus') return Math.abs(focus);
+            if (action === 'minus') return -Math.abs(focus);
+            return 0;
+        },
+    },
+};
+
+function sendPadCommand(type, action, cam = selectedCamera.toLowerCase(), throttle = false) {
+    const config = padCommandConfig[type];
+    const setting = steppedSettings[type];
+    if (!config || !setting) return;
+
+    if (setting.currentValue === null) {
+        updateZFUI(type);
+    }
+
+    const payload = config.getPayload(action, setting.currentValue);
+    let command = `${config.command} ${cam} ${payload}`;
+    if (type == 'zoom') command += checkNFC();
+    if (throttle) {
+        throttledSendCommand(command);
+    } else {
+        sendCommand(command);
     }
 }
 
@@ -4092,210 +3173,6 @@ function syncScenecams() {
     const command = `!scenecams`;
     sendCommand(command);
 }
-
-window.addEventListener('load', function () {
-    localStorage.setItem('isSpinEnabled', 'false');
-    localStorage.setItem('isCFocusEnabled', 'false');
-});
-
-function enableSpin(button) {
-    let isSpinEnabled = localStorage.getItem('isSpinEnabled') === 'true';
-    if (!isSpinEnabled) {
-        console.log('Spin Enabled.');
-        localStorage.setItem('isSpinEnabled', 'true');
-        button.classList.add('highlighted');
-    } else {
-        console.log('Spin Disabled.');
-        localStorage.setItem('isSpinEnabled', 'false');
-        button.classList.remove('highlighted');
-    }
-    console.log('New state: ', localStorage.getItem('isSpinEnabled') === 'true' ? 'Enabled' : 'Disabled');
-}
-
-function enableCFocus(button) {
-    let isCFocusEnabled = localStorage.getItem('isCFocusEnabled') === 'true';
-    if (!isCFocusEnabled) {
-        console.log('CFocus Enabled.');
-        localStorage.setItem('isCFocusEnabled', 'true');
-        button.classList.add('highlighted');
-    } else {
-        console.log('CFocus Disabled.');
-        localStorage.setItem('isCFocusEnabled', 'false');
-        button.classList.remove('highlighted');
-    }
-    console.log('New state: ', localStorage.getItem('isCFocusEnabled') === 'true' ? 'Enabled' : 'Disabled');
-}
-
-
-// Function to generate a unique client identifier
-function generateClientId() {
-    return Math.random().toString(36).substr(2, 9); // Generate a random string
-}
-
-
-function sendAreazoomCommand(scaledX, scaledY, zoom, cameraName) {
-    const zoomInput = document.getElementById('zoomInput');
-    const selectedCameraElement = document.querySelector('.camera-container .selected');
-    const defaultCameraName = selectedCameraElement ? selectedCameraElement.textContent.trim().toLowerCase() : '';
-
-    let zoomLevel;
-
-    if (zoom === null || zoom === undefined) {
-        const inputValue = zoomInput ? zoomInput.value.trim() : '';
-        zoomLevel = inputValue === '' ? 100 : parseInt(inputValue, 10);
-    } else {
-        zoomLevel = parseInt(zoom, 10);
-    }
-
-    let intX = parseInt(scaledX, 10);
-    let intY = parseInt(scaledY, 10);
-
-    // Use provided cameraName or default to manually selected cameraName
-    const effectiveCameraName = cameraName || defaultCameraName;
-    const ptzareazoomCommand = `!ptzareazoom ${effectiveCameraName} ${intX} ${intY} ${zoomLevel}`;
-    const ptzcenterCommand = `!ptzcenter ${effectiveCameraName} ${intX} ${intY} ${zoomLevel}`;
-
-    if (scaledX !== undefined && scaledY !== undefined) {
-        sendCommand(ptzareazoomCommand);
-        console.log("Command sent:", ptzareazoomCommand);
-
-        document.getElementById('zoomInput').value = '';
-        document.getElementById('zoomInput').blur();
-        document.getElementById('zoomSlider').value = 0;
-    } else {
-        console.error("Failed to fetch valid pan, tilt, or zoom values. PTZ command not sent.");
-    }
-}
-
-function ssendAreazoomCommand(scaledX, scaledY, zoom) {
-
-    const selectedCameraElement = document.querySelector('.camera-container .selected');
-    const selectedCameraName = selectedCameraElement ? selectedCameraElement.textContent.trim() : '';
-
-    // Get the zoom input
-    const zoomInput = document.getElementById('zoomInput');
-
-    let zoomLevel;
-
-    if (zoom === null || zoom === undefined) {
-        // Check if zoom parameter is not provided, so use the value from zoomInput
-        const inputValue = zoomInput ? zoomInput.value.trim() : '';
-        console.log('Zoom Input Value:', inputValue);
-
-        zoomLevel = inputValue === '' ? 100 : parseInt(inputValue, 10);
-        console.log('Parsed Zoom Level from Input:', zoomLevel);
-
-    } else {
-        // Use the provided zoom value, ensuring it's an integer
-        zoomLevel = parseInt(zoom, 10);
-    }
-
-    let intX = parseInt(scaledX, 10);
-    let intY = parseInt(scaledY, 10);
-    // Construct the command to be sent to Twitch chat
-    const ptzareazoomCommand = `!ptzareazoom ${selectedCameraName.toLowerCase()} ${intX} ${intY} ${zoomLevel}`;
-    const ptzcenterCommand = `!ptzcenter ${selectedCameraName.toLowerCase()} ${intX} ${intY} ${zoomLevel}`;
-
-    // Only proceed if all required values are defined
-    if (scaledX !== undefined && scaledY !== undefined) {
-        // Send the command immediately
-        sendCommand(ptzareazoomCommand);
-        console.log("Command sent:", ptzareazoomCommand);
-
-        // Clear zoom input boxes
-        document.getElementById('zoomInput').value = '';
-        document.getElementById('zoomInput').blur();
-        document.getElementById('zoomSlider').value = 0;
-    } else {
-        console.error("Failed to fetch valid pan, tilt, or zoom values. PTZ command not sent.");
-    }
-}
-
-function sendcenterCommand(scaledX, scaledY) {
-    const selectedCameraElement = document.querySelector('.camera-container .selected');
-    const selectedCameraName = selectedCameraElement ? selectedCameraElement.textContent.trim() : '';
-
-    // Get the zoom input
-    const zoomInput = document.getElementById('zoomInput');
-
-    // Check if zoom parameter is not provided, so use the value from zoomInput
-    const inputValue = zoomInput ? zoomInput.value.trim() : '';
-    zoomLevel = inputValue === '' ? 0 : parseInt(inputValue, 10) * 100;
-
-    let intX = parseInt(scaledX, 10);
-    let intY = parseInt(scaledY, 10);
-    // Construct the command to be sent to Twitch chat
-    const ptzareazoomCommand = `!ptzareazoom ${selectedCameraName.toLowerCase()} ${intX} ${intY} ${zoomLevel}`;
-    const ptzcenterCommand = `!ptzcenter ${selectedCameraName.toLowerCase()} ${intX} ${intY} ${zoomLevel}`;
-
-    // Only proceed if all required values are defined
-    if (scaledX !== undefined && scaledY !== undefined) {
-        // Send the command immediately
-        sendCommand(ptzcenterCommand);
-        console.log("Command sent:", ptzcenterCommand);
-
-        // Clear zoom input boxes
-        document.getElementById('zoomInput').value = '';
-        document.getElementById('zoomInput').blur();
-        document.getElementById('zoomSlider').value = 0;
-    } else {
-        console.error("Failed to fetch valid pan, tilt, or zoom values. PTZ command not sent.");
-    }
-
-}
-
-function sendclickCommand(scaledX, scaledY, zoom) {
-    const selectedCameraElement = document.querySelector('.camera-container .selected');
-    const selectedCameraName = selectedCameraElement ? selectedCameraElement.textContent.trim() : '';
-
-    // Get the zoom input
-    const zoomInput = document.getElementById('zoomInput');
-    const zoomRInput = document.getElementById('zoomRInput');
-
-    // Check if zoom parameter is not provided, so use the value from zoomInput
-    const inputValue = zoomRInput
-        ? zoomRInput.value.trim()
-        : zoomInput
-            ? zoomInput.value.trim()
-            : '';
-    const zoomLevel = zoom !== undefined ? zoom : (inputValue === '' ? 100 : parseInt(inputValue, 10));
-
-    let intX = parseInt(scaledX, 10);
-    let intY = parseInt(scaledY, 10);
-
-    // Construct the command to be sent to Twitch chat
-    const ptzareazoomCommand = `!ptzareazoom ${selectedCameraName.toLowerCase()} ${intX} ${intY} ${zoomLevel}`;
-    let ptzclickCommand = `!ptzclick ${intX} ${intY} ${zoomLevel}`;
-    if (clickAFOff) {
-        ptzclickCommand += ' off';
-    }
-
-    // Only proceed if all required values are defined
-    if (scaledX !== undefined && scaledY !== undefined && scaledX > 0 && scaledY > 0) {
-        // Send the command immediately
-        // sendCommand(ptzclickCommand);
-        console.log("Command sent:", ptzclickCommand);
-
-        // Clear zoom input boxes
-        document.getElementById('zoomInput').value = '';
-        document.getElementById('zoomInput').blur();
-        document.getElementById('zoomSlider').value = 0;
-        document.getElementById('zoomRInput').value = '';
-        document.getElementById('zoomRInput').blur();
-        document.getElementById('zoom-dropdown').value = 'option1';
-    } else {
-        console.error("Failed to fetch valid pan, tilt, or zoom values. PTZ command not sent.");
-    }
-}
-// Get references to the slider and text input
-const slider = document.getElementById('zoomSlider');
-const zoomInput = document.getElementById('zoomInput');
-
-// Add a change event listener to the slider
-slider.addEventListener('input', function () {
-    // Update the value of the text input with the value of the slider
-    zoomInput.value = this.value;
-});
 
 // Get references to the dropdown and text input
 const zoomRDropdown = document.getElementById('zoom-dropdown');
