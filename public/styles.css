@@ -231,8 +231,6 @@ body {
 
 /* .others-container {} */
 
-/* .direction-pantilt-container {} */
-
 .direction-heading {
     margin-top: 10px;
     font-size: 14px;
@@ -257,32 +255,22 @@ body {
     letter-spacing: 0.5px;
 }
 
-.direction-move-heading {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #b2b2b2;
-    font-size: 15px; /* Adjust font size */
-    margin-left: 20px; /* Adjust spacing between label and camera-pad */
-    margin-bottom: -5px; /* Reduce the gap between the label and the camera-pad */
-    font-weight: lighter; /* Set font weight to normal */
-}
-
-.direction-pan-heading {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #b2b2b2;
-    font-size: 15px; /* Adjust font size */
-    margin-left: 25px; /* Adjust spacing between label and camera-pad */
-    margin-bottom: -5px; /* Reduce the gap between the label and the camera-pad */
-    font-weight: lighter; /* Set font weight to normal */
-}
-
 .direction-zoom-heading {
     margin-top: 10px;
     font-size: 14px;
     color: #b2b2b2;
     font-size: 15px; /* Adjust font size */
     margin-left: 20px; /* Adjust spacing between label and camera-pad */
+    margin-bottom: -5px; /* Reduce the gap between the label and the camera-pad */
+    font-weight: lighter; /* Set font weight to normal */
+}
+
+.direction-focus-heading {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #b2b2b2;
+    font-size: 15px; /* Adjust font size */
+    margin-left: 25px; /* Adjust spacing between label and camera-pad */
     margin-bottom: -5px; /* Reduce the gap between the label and the camera-pad */
     font-weight: lighter; /* Set font weight to normal */
 }
@@ -316,8 +304,7 @@ body {
 .zoom-menu-inner.collapsed,
 .zoom-menu-outer.collapsed,
 .zoom-dropdown.collapsed,
-.direction-pad.collapsed,
-.pantilt-pad.collapsed,
+.focus-pad.collapsed,
 .zoom-container.collapsed,
 .swap-container.collapsed,
 .focus-container.collapsed,
@@ -373,7 +360,6 @@ body {
     margin-top: 2px;
     margin-bottom: 30px;
 }
-
 
 .container>.direction-pad {
     margin-right: 20px;
@@ -1032,16 +1018,15 @@ body {
     margin-right: -20px;
 }
 
-.direction-pad,
-.pantilt-pad,
-.zoom-pad {
+.zoom-pad,
+.focus-pad {
     display: grid;
     grid-template-columns: repeat(3, 50px);
     grid-template-rows: repeat(3, 50px);
     grid-gap: 10px;
     width: 200px;
     margin-left: 20px;
-    margin-top: 7px;
+    margin-top: 12px;
 }
 
 .arrow-button,
@@ -1060,7 +1045,8 @@ body {
 }
 
 .arrow-button:hover,
-.ptz-arrow-button:hover {
+.ptz-arrow-button:hover,
+#nfcToggle.active {
     background-color: var(--button-hover-color); /* Highlight color on hover */
 }
 
@@ -1222,8 +1208,7 @@ body {
 }
 
 .swap-preset-button:hover,
-.zoom-button:hover,
-#nfcToggle.active {
+.zoom-button:hover {
     background-color: var(--button-hover-color); /* Highlight color on hover */
 }
 
@@ -1417,9 +1402,8 @@ body {
     display: flex;
 }
 
-.direction-move-heading.active,
-.direction-pan-heading.active,
-.direction-zoom-heading.active {
+.direction-zoom-heading.active,
+.direction-focus-heading.active {
     text-decoration: underline;
     text-decoration-thickness: 2px; /* Adjust the thickness as needed */
 }

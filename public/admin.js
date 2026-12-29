@@ -200,18 +200,6 @@ function showInterfaceSettings() {
                 </td>
             </tr>
             <tr>
-                <td><label class="field-sub-label">Zoom increment:</label></td>
-                <td>
-                    <input type="number" class="edit-number" id="zoomIncrementInput" min="10" value="30">
-                </td>
-            </tr>
-            <tr>
-                <td><label class="field-sub-label">Focus increment:</label></td>
-                <td>
-                    <input type="number" class="edit-number" id="focusIncrementInput" min="10" value="50">
-                </td>
-            </tr>
-            <tr>
                 <td><label class="field-label">Enable Custom Presets</label></td>
                 <td>
                     <input type="checkbox" class="edit-checkbox" id="customPresetsCheckbox" checked>
@@ -256,18 +244,7 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
             // Save checkbox state to localStorage when clicked
             checkbox.addEventListener('change', saveCheckboxState);
 
-            // Enable/Disable child checkboxes and rows if applicable
-            function syncZoomFocusRows(zfHotkeyCheckbox, hotkeyChecked = true) {
-                const zoomRow = document.querySelector('.settings-table tr:has(#zoomIncrementInput)');
-                const focusRow = document.querySelector('.settings-table tr:has(#focusIncrementInput)');
-                if (hotkeyChecked && zfHotkeyCheckbox.checked) {
-                    zoomRow.style.display = 'table-row';
-                    focusRow.style.display = 'table-row';
-                } else {
-                    zoomRow.style.display = 'none';
-                    focusRow.style.display = 'none';
-                }
-            }
+            // Enable/Disable child checkboxes if applicable
 
             function syncCheckboxState(checkboxId, checkbox) {
                 if (checkboxId === 'hotkeyCheckbox') {
@@ -289,11 +266,6 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
                     }
 
                     syncZoomFocusRows(zfHotkeyCheckbox, checkbox.checked);
-                } else if (checkboxId === 'zoomFocusHotkeyCheckbox') {
-                    const zfHotkeyCheckbox = document.getElementById('zoomFocusHotkeyCheckbox');
-                    const hotkeyCheckbox = document.getElementById('hotkeyCheckbox');
-                    const hotkeyChecked = hotkeyCheckbox ? hotkeyCheckbox.checked : !zfHotkeyCheckbox.disabled;
-                    syncZoomFocusRows(zfHotkeyCheckbox, hotkeyChecked);
                 }
             }
 
@@ -310,26 +282,6 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
         }
     };
 
-    const setupNumInput = (inputId, storageKey, onChangeCallback) => {
-        const input = document.getElementById(inputId);
-        if (input) {
-            const saveInputValue = () => {
-                localStorage.setItem(storageKey, input.value);
-                if (onChangeCallback) onChangeCallback(input.value);
-            }
-
-            const savedInputValue = localStorage.getItem(storageKey);
-            if (savedInputValue !== null) {
-                input.value = savedInputValue;
-                if (onChangeCallback) onChangeCallback(input.value);
-            }
-
-            input.addEventListener('change', saveInputValue);
-        } else {
-            console.error(`${checkboxId} element not found.`);
-        }
-    }
-
     // Set up the checkboxes
     setupCheckbox('thumbnailCheckbox', 'thumbnailVisibility');
     setupCheckbox('CamerathumbnailCheckbox', 'CamerathumbnailVisibility');
@@ -338,8 +290,6 @@ document.getElementById('interfaceSettingsLink').addEventListener('click', funct
     setupCheckbox('swapHotkeyCheckbox', 'swapHotkeyCheckboxState');
     setupCheckbox('zoomFocusHotkeyCheckbox', 'zoomFocusHotkeyCheckboxState');
     setupCheckbox('showChatCheckbox', 'showChatCheckboxState');
-    setupNumInput('zoomIncrementInput', 'zoomIncrementValue');
-    setupNumInput('focusIncrementInput', 'focusIncrementValue');
 });
 
 

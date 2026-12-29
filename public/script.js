@@ -154,7 +154,7 @@ function toggleDirectionPad(selector) {
 }
 
 function togglePad(selector) {
-    const directionPads = document.querySelectorAll('.direction-pad, .pantilt-pad, .zoom-pad');
+    const directionPads = document.querySelectorAll('.zoom-pad, .focus-pad');
     directionPads.forEach(pad => {
         if (pad.classList.contains(selector.replace('.', ''))) {
             pad.classList.remove('hidden'); // Show the pad
@@ -267,7 +267,7 @@ function animateButton(button) {
 }
 
 function setActiveHeading(headingClass) {
-    const allHeadings = document.querySelectorAll('.direction-move-heading, .direction-pan-heading, .direction-zoom-heading');
+    const allHeadings = document.querySelectorAll('.direction-zoom-heading, .direction-focus-heading');
     allHeadings.forEach(h => h.classList.remove('active'));
 
     const headings = document.querySelectorAll(headingClass);
@@ -1483,17 +1483,17 @@ function loadclickoverlay() {
 
     // Scrollwheel for zoom
     clickOverlay.addEventListener('wheel', (e) => {
-        const zoomIncrementValue = parseInt(localStorage.getItem('zoomIncrementValue'));
         e.preventDefault();
         if (getClickCam(e) == null) return;
-        let command = `!ptzzoom ${getClickCam(e)} `;
+
+        let action = '';
         if (event.deltaY < 0) {
-            command += (100 + zoomIncrementValue);
+            action = 'plus';
         } else if (event.deltaY > 0) {
-            command += (100 - zoomIncrementValue);
+            action = 'minus';
         }
-        command += checkNFC();
-        throttledSendCommand(command);
+
+        sendPadCommand('zoom', action, getClickCam(e), true);
     })
 
     clickOverlay.addEventListener('mouseleave', () => {
@@ -1902,7 +1902,7 @@ function toggleCustomPresetContainerVisibility() {
 }
 
 function populateDropdowns(cameras) {
-    const zoomOptions = [0, 10, 20, 40, 50, 60, 70, 80, 90, 150, 200, 300, 400]; // Define your zoom levels here
+    const zoomOptions = [0, 10, 20, 40, 50, 60, 70, 80, 90, 150, 200, 300, 400, 500]; // Define your zoom levels here
 
     // Get references to the dropdown elements
     const dropdown1 = document.getElementById('swap-dropdown1');
@@ -2092,32 +2092,6 @@ function sendZoomR() {
     // Clear the input values
     document.getElementById('zoomRInput').value = '';
     document.getElementById('zoom-dropdown').value = 'option1';
-}
-
-function sendpadZoom(action) {
-    let zoom = document.getElementById('sliderZoomLabel').textContent;
-
-    // Ensure the zoom value is a number
-    zoom = parseInt(zoom, 10);
-
-    if (action === 'minus') {
-        if (zoom <= 100) {
-            zoomLevel = 100 - zoom;
-        } else {
-            zoomLevel = 0;
-        }
-    }
-    if (action === 'plus') {
-        if (zoom <= 100) {
-            zoomLevel = zoom + 100;
-        } else if (zoom > 100) {
-            zoomLevel = zoom + 100;
-        }
-    }
-
-
-    const command = `!ptzzoom ${zoomLevel}`;
-    sendCommand(command);
 }
 
 function sendIRcommand(selected) {
@@ -2434,40 +2408,33 @@ function handleHotkeyswap(event) {
 function handleHotkeyZoomFocus(event) {
     if (event.repeat) return;
 
-    const zoomIncrementValue = parseInt(localStorage.getItem('zoomIncrementValue'));
-    const focusIncrementValue = localStorage.getItem('focusIncrementValue');
+    // use the same system as the direction pad
+    let type = '';
+    let action = '';
 
-    let command = '';
     switch (event.key) {
         case '-':
-            command = `!ptzzoom ${selectedCamera.toLowerCase()} ${100 - zoomIncrementValue}${checkNFC()}`;
+            type = 'zoom';
+            action = 'minus';
             break;
         case '=':
         case '+':
-            command = `!ptzzoom ${selectedCamera.toLowerCase()} ${100 + zoomIncrementValue}${checkNFC()}`;
+            type = 'zoom';
+            action = 'plus';
             break;
         case '[':
         case ',':
-            command = `!ptzfocus ${selectedCamera.toLowerCase()} -${focusIncrementValue}`;
+            type = 'focus';
+            action = 'minus';
             break;
         case ']':
         case '.':
-            command = `!ptzfocus ${selectedCamera.toLowerCase()} ${focusIncrementValue}`;
+            type = 'focus';
+            action = 'plus';
             break;
     }
 
-    // Send the command
-    sendCommand(command);
-}
-
-function ptzCFocus(focusSpeed) {
-    const command = `!ptzcfocus ${selectedCamera.toLowerCase()} ${focusSpeed}`;
-    sendCommand(command);
-}
-
-function ptzSpin(panSpeed, tiltSpeed, zoomSpeed) {
-    const command = `!ptzspin ${selectedCamera.toLowerCase()} ${panSpeed} ${tiltSpeed} ${zoomSpeed} `;
-    sendCommand(command);
+    sendPadCommand(type, action);
 }
 // handle key down events
 
@@ -2712,54 +2679,126 @@ async function getCustomHotkeys() {
     }
 }
 
+const steppedSettings = {
+    zoom: {
+        values: ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '150', '200', '300', '400'],
+        storageKey: 'zoomIncrementValue',
+        labelId: 'sliderZoomLabel',
+        suffix: '%',
+        currentValue: null,
+    },
+    focus: {
+        values: ['10', '25', '50', '100', '200', '300', '400', '500', '1000'],
+        storageKey: 'focusIncrementValue',
+        labelId: 'sliderFocusLabel',
+        suffix: '',
+        currentValue: null,
+    },
+};
 
-function updatePanTiltZoom() {
-    const sliderValue = parseInt(document.getElementById('speedSlider').value);
-    const panInput = document.getElementById('panInput');
-    const tiltInput = document.getElementById('tiltInput');
-    const zoomPTZInput = document.getElementById('zoomPTZInput');
+function getSavedValue(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return undefined;
 
-    // Update input values based on slider position
-    panInput.value = sliderValue;
-    tiltInput.value = sliderValue;
-    zoomPTZInput.value = sliderValue;
-
-    // Call the sendPanTiltZoom function to send the updated values
-    sendPanTiltZoom();
+    try {
+        const saved = localStorage.getItem(setting.storageKey);
+        if (setting.values.includes(saved)) {
+            return saved;
+        }
+    } catch (error) {
+        // Ignore storage access errors
+    }
+    return setting.values[0];
 }
 
-// ptz and zoom pad sliders config
-// Get the button element
-const button = document.getElementById('sliderValueLabel');
+function updateZFUI(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return;
 
-// PanTilt middle button
-const values = ['0.5', '1', '3', '6', '9']; // Define the three values
-let currentIndex = 0; // Initialize the index to 0
+    if (setting.currentValue === null) {
+        setting.currentValue = getSavedValue(type);
+    }
 
-function toggleValues() {
-    currentIndex = (currentIndex + 1) % values.length; // Increment index and loop back to 0 if it exceeds the array length
-    document.getElementById('sliderValueLabel').textContent = values[currentIndex]; // Update the button label with the new value
-}
+    const label = document.getElementById(setting.labelId);
+    if (label) {
+        label.textContent = setting.currentValue + setting.suffix;
+    }
 
-//const zoomValues = ['0', '5', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55', '60', '65', '70', '75', '80', '85', '90', '95', '100', '105'];
-const zoomValues = ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '150', '200', '300', '400'];
-let currentZoomIndex = 0;
-
-function updateZoomLabel() {
-    document.getElementById('sliderZoomLabel').textContent = zoomValues[currentZoomIndex] + '%';
-}
-
-function incrementZoom() {
-    if (currentZoomIndex < zoomValues.length - 1) {
-        currentZoomIndex++;
-        updateZoomLabel();
+    try {
+        localStorage.setItem(setting.storageKey, setting.currentValue);
+    } catch (error) {
+        // Ignore storage write errors
     }
 }
 
-function decrementZoom() {
-    if (currentZoomIndex > 0) {
-        currentZoomIndex--;
-        updateZoomLabel();
+function increment(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return;
+
+    const current = setting.currentValue ?? getSavedValue(type);
+    const index = setting.values.indexOf(current);
+    if (index !== -1 && index < setting.values.length - 1) {
+        setting.currentValue = setting.values[index + 1];
+        updateZFUI(type);
+    }
+}
+
+function decrement(type) {
+    const setting = steppedSettings[type];
+    if (!setting) return;
+
+    const current = setting.currentValue ?? getSavedValue(type);
+    const index = setting.values.indexOf(current);
+    if (index > 0) {
+        setting.currentValue = setting.values[index - 1];
+        updateZFUI(type);
+    }
+}
+
+const padCommandConfig = {
+    zoom: {
+        command: '!ptzzoom',
+        getPayload(action, currentValue) {
+            const zoom = parseInt(currentValue) || 0;
+            console.log(zoom);
+
+            if (action === 'minus') {
+                return zoom <= 100 ? 100 - zoom : 0;
+            }
+            if (action === 'plus') {
+                return zoom + 100;
+            }
+            return 0;
+        },
+    },
+    focus: {
+        command: '!ptzfocus',
+        getPayload(action, currentValue) {
+            const focus = parseInt(currentValue) || 0;
+
+            if (action === 'plus') return Math.abs(focus);
+            if (action === 'minus') return -Math.abs(focus);
+            return 0;
+        },
+    },
+};
+
+function sendPadCommand(type, action, cam = selectedCamera.toLowerCase(), throttle = false) {
+    const config = padCommandConfig[type];
+    const setting = steppedSettings[type];
+    if (!config || !setting) return;
+
+    if (setting.currentValue === null) {
+        updateZFUI(type);
+    }
+
+    const payload = config.getPayload(action, setting.currentValue);
+    let command = `${config.command} ${cam} ${payload}`;
+    if (type == 'zoom') command += checkNFC();
+    if (throttle) {
+        throttledSendCommand(command);
+    } else {
+        sendCommand(command);
     }
 }
 
