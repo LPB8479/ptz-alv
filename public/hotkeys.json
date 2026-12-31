@@ -703,7 +703,8 @@
     "trainingplatform": "tp",
     "trainingplatformb": "tpb",
     "trainingplatformr": "tpr",
-    "vestibule": "v"
+    "vestibule": "v",
+    "logr": "logr"
   },
   "ServalCorner": {
     "belowshortplatform": "bsp",
