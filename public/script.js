@@ -1573,6 +1573,18 @@ function preloadImages(cameras) {
     });
 }
 
+async function updatePresets(camName) {
+    try {
+        const response = await fetch('cameras.json');
+        const data = await response.json();
+
+        const selectedCameraData = data.cameras.find(camera => camera.name === camName);
+        populatePresetPad(selectedCameraData.presets);
+    } catch (error) {
+        console.error('Error fetching camera data:', error);
+    }
+}
+
 function preloadPresetPadImages(cameraName, presets) {
     presets.forEach(preset => {
         const img = new Image();
@@ -3598,10 +3610,7 @@ async function handlePtzsave(message) {
 
     if (!presetList.includes(presetName)) {
         addNewPreset(camName, presetName);
-
-        const selectedCameraData = camerasData.cameras.find(camera => camera.name === camName);
-        populatePresetPad(selectedCameraData.presets);
-        adjustLayout();
+        await updatePresets(camName);
     }
 }
 
