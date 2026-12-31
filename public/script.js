@@ -1545,10 +1545,17 @@ function loadclickoverlay() {
         if (camName == null) {
             console.log({
                 "function": "getClickCam",
-                "xcoord": relativeX,
-                "ycoord": relativeY,
                 "slot": key,
-                "cam": camName
+                "cam": camName,
+                "coords": {
+                    "clientX": e.clientX,
+                    "clientY": e.clientY,
+                    "pageX": e.pageX,
+                    "pageY": e.pageY,
+                    "relX": relativeX,
+                    "relY": relativeY,
+                },
+                "allcams": Array.from({ length: 6 }, (_, i) => localStorage.getItem(`cam${i + 1}`))
             })
         }
         return camName;
@@ -3627,7 +3634,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 await handleSwap(message);
             } else if (message.match(regexAddPreset)) { // handle !ptzsave
                 console.log("match: ptzsave")
-                await handlePtzsave
+                await handlePtzsave(message);
             }
 
         } catch (err) {
