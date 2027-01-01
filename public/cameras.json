@@ -939,6 +939,7 @@
     {
       "name": "Nature",
       "presets": [
+        "carcasstmp",
         "farshore",
         "firelefttmp",
         "firerighttmp",

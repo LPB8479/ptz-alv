@@ -441,7 +441,12 @@
     "home": "h",
     "owltmp": "otmp",
     "pond": "p",
-    "tmp": "tmp"
+    "tmp": "tmp",
+    "farshore": "fs",
+    "sunset": "s",
+    "sunset2": "s2",
+    "sunsetz": "sz",
+    "carcasstmp": "ctmp"
   },
   "Noodle": {
     "closebranch": "cb",
