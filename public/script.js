@@ -440,14 +440,64 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Reattach event listeners to preset buttons
         presetButtons.forEach(button => {
-            button.addEventListener('click', () => sendLoadCommand(selectedCamera, button.textContent.split(' ')[0]));
-            button.addEventListener('click', () => closePresetDialog());
+            button.addEventListener('click', (event) => {
+                const preset = button.textContent.split(' ')[0];
+
+                if (event.ctrlKey) {
+                    const preset = button.textContent.split(' - ')[0];
+                    const oldHotkey = button.textContent.split(' - ')[1];
+                    let newHotkey;
+
+                    if (oldHotkey != null && oldHotkey != '') {
+                        newHotkey = prompt('Enter hotkey:', oldHotkey);
+                    } else {
+                        newHotkey = prompt('Enter hotkey:')
+                    }
+
+                    if (newHotkey !== null) {
+                        // Update the hotkey
+                        saveHotkey(selectedCamera, preset, newHotkey, false);
+                        if (newHotkey != null || newHotkey != '') {
+                            button.textContent = preset + ' - ' + newHotkey;
+                        } else {
+                            button.textContent = preset;
+                        }
+                    }
+                } else {
+                    sendLoadCommand(selectedCamera, preset);
+                    closePresetDialog();
+                }
+            })
         });
 
         // Reattach event listeners to custom preset buttons
         customPresetButtons.forEach(button => {
-            button.addEventListener('click', () => sendCustomDialogCommand(selectedCamera, button.textContent.split(' ')[0]));
-            button.addEventListener('click', () => closePresetDialog());
+            button.addEventListener('click', (event) => {
+                if (event.ctrlKey) {
+                    const preset = button.textContent.split(' - ')[0];
+                    const oldHotkey = button.textContent.split(' - ')[1];
+                    let newHotkey;
+
+                    if (oldHotkey != null && oldHotkey != '') {
+                        newHotkey = prompt('Enter hotkey:', oldHotkey);
+                    } else {
+                        newHotkey = prompt('Enter hotkey:')
+                    }
+
+                    if (newHotkey !== null) {
+                        // Update the hotkey
+                        saveHotkey(selectedCamera, preset, newHotkey, true);
+                        if (newHotkey != null || newHotkey != '') {
+                            button.textContent = preset + ' - ' + newHotkey;
+                        } else {
+                            button.textContent = preset;
+                        }
+                    }
+                } else {
+                    sendCustomDialogCommand(selectedCamera, button.textContent.split(' ')[0]);
+                    closePresetDialog();
+                }
+            })
         });
 
         // Reattach event listeners to images
@@ -456,8 +506,18 @@ document.addEventListener('DOMContentLoaded', function () {
             image.addEventListener('click', (event) => {
                 const button = event.target.closest('.preset-button-container')?.querySelector('.preset-button')
                     || event.target.closest('.custom-preset-button-container')?.querySelector('.custom-preset-button');
+
                 if (button) {
-                    button.click();
+                    const forwardedClick = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window,
+                        shiftKey: event.shiftKey,
+                        ctrlKey: event.ctrlKey,
+                        altKey: event.altKey,
+                        metaKey: event.metaKey
+                    });
+                    button.dispatchEvent(forwardedClick);
                 }
             });
         });
@@ -2474,7 +2534,6 @@ function handleKeyDown(event) {
     const savedhotkeyCheckboxState = localStorage.getItem('hotkeyCheckboxState');
     const savedSwapHotkeyCheckboxState = localStorage.getItem('swapHotkeyCheckboxState');
     const savedZoomFocusHotkeyCheckboxState = localStorage.getItem('zoomFocusHotkeyCheckboxState');
-    console.log(event);
 
     if (savedhotkeyCheckboxState !== 'true') {
         return; // Exit the function if checkbox is not checked (or if the state is not found in local storage)
@@ -3612,6 +3671,82 @@ async function handlePtzsave(message) {
         addNewPreset(camName, presetName);
         await updatePresets(camName);
     }
+}
+
+function saveHotkey(cameraName, preset, hotkey, isCustom) {
+    // Check if the hotkey is already assigned to another preset for the same camera
+    console.log('Values being sent to backend:', { cameraName, preset, hotkey }); // Log the values being sent
+    const endpoint = isCustom ? '/save-custom-hotkey' : '/save-hotkey';
+
+    return fetch('/hotkeys')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to fetch hotkey data');
+            }
+            return response.json();
+        })
+        .then(hotkeys => {
+            if (!hotkeys || Object.keys(hotkeys).length === 0) {
+                // If hotkeys is empty or undefined, create a new object
+                hotkeys = {};
+            }
+
+            if (!hotkey) {
+                // If hotkey is null or undefined, save it directly
+                return fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        cameraName: cameraName,
+                        preset: preset,
+                        hotkey: hotkey
+                    })
+                });
+            }
+
+            const existingHotkeys = hotkeys[cameraName];
+            if (existingHotkeys) {
+                const existingPreset = Object.keys(existingHotkeys).find(p => existingHotkeys[p] === hotkey && p !== preset);
+                if (existingPreset) {
+                    window.alert(`Hotkey '${hotkey}' is already assigned to preset '${existingPreset}'`);
+                    return; // Exit the function without saving if hotkey already assigned to another preset
+                }
+            }
+
+            const existingHotkey = hotkeys[cameraName] && hotkeys[cameraName][preset];
+            if (existingHotkey && existingHotkey === hotkey) {
+                // No need to save if the hotkey is already assigned to the same preset
+                return;
+            }
+
+            // Send a POST request to the backend to save the hotkey
+            return fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    cameraName: cameraName,
+                    preset: preset,
+                    hotkey: hotkey
+                })
+            });
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to save hotkey');
+            }
+            console.log('Hotkey saved successfully');
+        })
+        .catch(error => {
+            if (isCustom) {
+                window.alert(`Hotkey '${hotkey}' is already assigned to another preset.`);
+            } else {
+                console.log('Error saving hotkey: ${error.message}');
+            }
+        });
 }
 
 // Chat listener
